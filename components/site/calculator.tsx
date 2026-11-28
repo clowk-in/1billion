@@ -162,6 +162,8 @@ export function Calculator({ locale }: { locale: Locale }) {
         </div>
       </div>
 
+      <p className="mx-auto w-full max-w-3xl px-4 py-2 text-center text-[15.5px] leading-relaxed text-sub md:px-6 md:py-4 md:text-[17px]">{t.text}</p>
+
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 md:grid-cols-3 md:px-6">
         {result.rows.map(({ pack, months }) => {
           const on = pack.id === result.pick?.id;
