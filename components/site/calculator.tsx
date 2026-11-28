@@ -170,7 +170,7 @@ export function Calculator({ locale }: { locale: Locale }) {
               <p className="min-h-[20px] text-[13px] text-sub">{months <= 0 ? t.packShort : t.packLasts(lasts(months))}</p>
 
               <a
-                href={`${site.app}/usage/packs?pack=${pack.id}`}
+                href={`${site.app}/buy?pack=${pack.id}`}
                 className={`mt-auto rounded-md px-5 py-3 text-center text-[15px] font-semibold ${button}`}
               >
                 {t.buy(nameOf(pack))}

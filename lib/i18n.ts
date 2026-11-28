@@ -60,11 +60,9 @@ type Copy = {
     items: { title: string; text: string; cost: string }[];
     free: string;
   };
+  control: { eyebrow: string; title: string; text: string; cta: string; alt: string };
   why: {
-    cheaper: { eyebrow: string; title: string; text: string; points: [Point, Point, Point] };
     reliable: { eyebrow: string; title: string; accent: string; text: string; cards: [Point, Point, Point] };
-    relay: { title: string; note: string; hops: string[] };
-    ours: { title: string; note: string; hops: string[] };
     checks: { left: string; right: string }[];
     journey: { status: string; text: string }[];
     retries: { left: string; right: string }[];
@@ -138,17 +136,15 @@ const en: Copy = {
     ],
     free: 'The checks of each send, the suppression list, the apps and the API keys cost nothing. Spam and a refused mail cost nothing too.',
   },
+  control: {
+    eyebrow: 'The console',
+    // A non-breaking hyphen (U+2011): the line never breaks inside e-mails.
+    title: 'You in control of your e‑mails',
+    text: 'What went out and what came in, for each domain, on one screen. Each mail has its status, from accepted to delivered, and you see the reputation and the credits before they become a problem.',
+    cta: 'Start free',
+    alt: 'The overview of the 1billion console: mails sent and delivered each day, mails received and forwarded, and each domain with its sending and receiving status.',
+  },
   why: {
-    cheaper: {
-      eyebrow: 'Why it costs less',
-      title: 'Our own servers, and no monthly fee',
-      text: 'Some e-mail APIs hand your mail to another provider, and that bill is in their price. We run the sending and the receiving servers ourselves.',
-      points: [
-        { title: 'No middleman to pay', text: 'Your mail goes from our servers to the inbox, signed with the DKIM key of your domain.' },
-        { title: 'You buy credits when you need them', text: 'One payment by card. A month with no mail costs nothing.' },
-        { title: 'The balance stays', text: 'What you do not use this month is there the next one. It is good for 12 months after your last purchase, and each purchase renews all of it.' },
-      ],
-    },
     reliable: {
       eyebrow: 'It arrives',
       title: 'The mail your users wait for.',
@@ -160,8 +156,6 @@ const en: Copy = {
         { title: 'A retried job never sends twice', text: 'The same Idempotency-Key in 30 days returns the first answer. The SDKs try again only on a 503 or a network error.' },
       ],
     },
-    relay: { title: 'A relay', note: 'your mail goes through a third party', hops: ['Your app', 'E-mail API', 'Another MTA', 'Inbox'] },
-    ours: { title: '1billion', note: 'our MTA signs with your DKIM', hops: ['Your app', '1billion MTA', 'Inbox'] },
     checks: [
       { left: 'jane@gmail.com', right: 'deliverable · 0.9' },
       { left: 'jane@gmial.com', right: 'risky · did you mean gmail.com?' },
@@ -213,7 +207,7 @@ const en: Copy = {
     ],
   },
   pricing: {
-    eyebrow: 'Transactional e-mail on our own servers',
+    eyebrow: 'Transactional e-mail for your app',
     title: 'No monthly fee. Your credits do not expire while you use them.',
     text: 'We sell credits, not e-mails: they pay for sends, received mail, forwards, webhooks and validations. Move the controls and see the pack for your use.',
     numbers: 'en-US',
@@ -384,17 +378,15 @@ const pt: Copy = {
     ],
     free: 'As checagens de cada envio, a lista de supressão, os apps e as chaves de API não custam nada. Spam e e-mail recusado também não.',
   },
+  control: {
+    eyebrow: 'O console',
+    // A non-breaking hyphen (U+2011): the line never breaks inside e-mails.
+    title: 'Você no controle dos seus e‑mails',
+    text: 'O que saiu e o que entrou, por domínio, numa tela só. Cada e-mail tem o seu status, de aceito a entregue, e você vê a reputação e os créditos antes de virarem problema.',
+    cta: 'Comece grátis',
+    alt: 'A visão geral do console do 1billion: e-mails enviados e entregues por dia, e-mails recebidos e encaminhados, e cada domínio com o status de envio e de recebimento.',
+  },
   why: {
-    cheaper: {
-      eyebrow: 'Por que custa menos',
-      title: 'Servidores próprios, e sem mensalidade',
-      text: 'Algumas APIs de e-mail repassam o seu e-mail para outro provedor, e essa conta está no preço delas. Nós rodamos os servidores de envio e de recebimento.',
-      points: [
-        { title: 'Sem intermediário para pagar', text: 'O seu e-mail sai dos nossos servidores para a caixa de entrada, assinado com a chave DKIM do seu domínio.' },
-        { title: 'Você compra créditos quando precisa', text: 'Um pagamento no cartão. Um mês sem enviar não custa nada.' },
-        { title: 'O saldo fica', text: 'O que você não usa neste mês continua lá no próximo. Ele vale 12 meses depois da sua última compra, e cada compra renova tudo.' },
-      ],
-    },
     reliable: {
       eyebrow: 'Chega',
       title: 'O e-mail que seu usuário espera.',
@@ -406,8 +398,6 @@ const pt: Copy = {
         { title: 'Um job repetido nunca envia duas vezes', text: 'A mesma Idempotency-Key em 30 dias devolve a primeira resposta. Os SDKs só tentam de novo num 503 ou num erro de rede.' },
       ],
     },
-    relay: { title: 'Um relay', note: 'seu e-mail passa por um terceiro', hops: ['Seu app', 'API de e-mail', 'Outro MTA', 'Caixa de entrada'] },
-    ours: { title: '1billion', note: 'nosso MTA assina com o seu DKIM', hops: ['Seu app', 'MTA do 1billion', 'Caixa de entrada'] },
     checks: [
       { left: 'jane@gmail.com', right: 'entregável · 0.9' },
       { left: 'jane@gmial.com', right: 'arriscado · quis dizer gmail.com?' },
@@ -459,7 +449,7 @@ const pt: Copy = {
     ],
   },
   pricing: {
-    eyebrow: 'E-mail transacional em servidores próprios',
+    eyebrow: 'E-mail transacional para o seu app',
     title: 'Sem mensalidade. Seus créditos não vencem enquanto você usa.',
     text: 'Vendemos créditos, não e-mails: eles pagam envio, recebimento, encaminhamento, webhook e validação. Mexa nos controles e veja o pacote do seu uso.',
     numbers: 'pt-BR',

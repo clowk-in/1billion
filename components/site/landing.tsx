@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { Control } from '@/components/site/control';
 import { Cta } from '@/components/site/cta';
 import { Faq } from '@/components/site/faq';
 import { Footer } from '@/components/site/footer';
@@ -8,7 +9,7 @@ import { Pays } from '@/components/site/pays';
 import { Pricing } from '@/components/site/pricing';
 import { Runtimes } from '@/components/site/runtimes';
 import { SendExample } from '@/components/site/send-example';
-import { Cheaper, Reliable } from '@/components/site/why';
+import { Reliable } from '@/components/site/why';
 import { copy, home, htmlLang, type Locale, ogLocale } from '@/lib/i18n';
 import { clowk, JsonLd, shareImageFor } from '@/lib/seo';
 import { site } from '@/lib/site';
@@ -78,8 +79,8 @@ function structuredData(locale: Locale) {
 }
 
 // The order follows the questions of a person who comes for the price: how
-// much it costs, what the credits pay for, why it costs less, how hard the
-// switch is, whether the mail arrives, what if, and how to start.
+// much it costs, what the credits pay for, what the console looks like, how
+// hard the switch is, whether the mail arrives, what if, and how to start.
 export function Landing({ locale }: { locale: Locale }) {
   const other: Locale = locale === 'en' ? 'pt-br' : 'en';
 
@@ -94,7 +95,7 @@ export function Landing({ locale }: { locale: Locale }) {
 
         <Pays locale={locale} />
 
-        <Cheaper locale={locale} />
+        <Control locale={locale} />
 
         <SendExample locale={locale} />
 
