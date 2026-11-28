@@ -48,27 +48,21 @@ type InboxCopy = {
   toDark: string;
 };
 
-type Row = { eyebrow: string; title: string; text: string };
+type Point = { title: string; text: string };
 
 type Copy = {
   meta: { title: string; description: string };
   nav: { docs: string; api: string; sdks: string; pricing: string; signIn: string; home: string; openMenu: string; closeMenu: string };
-  hero: {
-    badge: string;
-    pill: string;
-    titleA: string;
-    titleB: string;
-    text: string;
-    start: string;
-    quickstart: string;
-    note: string;
-    stats: { value: string; label: string }[];
-  };
-  why: {
+  pays: {
     eyebrow: string;
     title: string;
     text: string;
-    rows: [Row, Row, Row, Row];
+    items: { title: string; text: string; cost: string }[];
+    free: string;
+  };
+  why: {
+    cheaper: { eyebrow: string; title: string; text: string; points: [Point, Point, Point] };
+    reliable: { eyebrow: string; title: string; accent: string; text: string; cards: [Point, Point, Point] };
     relay: { title: string; note: string; hops: string[] };
     ours: { title: string; note: string; hops: string[] };
     checks: { left: string; right: string }[];
@@ -76,8 +70,10 @@ type Copy = {
     retries: { left: string; right: string }[];
   };
   send: { eyebrow: string; title: string; text: string; link: string; response: string };
-  runtimes: { eyebrow: string; title: string; text: string; items: { name: string; how: string; text: string }[]; note: string };
+  runtimes: { title: string; items: { name: string; how: string }[] };
+  faq: { eyebrow: string; title: string; items: { q: string; a: string }[] };
   pricing: {
+    eyebrow: string;
     title: string;
     text: string;
     // 'en-US' or 'pt-BR', for the numbers.
@@ -129,47 +125,41 @@ const en: Copy = {
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
   },
-  hero: {
-    badge: 'New',
-    pill: 'SDKs for Ruby, Node.js and Go are out',
-    titleA: 'The mail your users wait for.',
-    titleB: 'In the inbox.',
-    text: 'Login codes, receipts and reset links with one API call. We run the sending servers, sign each domain with DKIM, and you follow every mail from accepted to delivered.',
-    start: 'Start free',
-    quickstart: 'Read the quickstart',
-    note: 'Free forever: 100,000 credits every day, enough for 100 mails. No card needed.',
-    stats: [
-      { value: '100k', label: 'free credits every day' },
-      { value: '50', label: 'recipients per send' },
-      { value: '30', label: 'days of history' },
+  pays: {
+    eyebrow: 'One balance for everything',
+    title: 'What the credits pay for',
+    text: 'One balance pays for all that your app does with e-mail. Use it for one thing only, or for all of them.',
+    items: [
+      { title: 'Send', text: 'Login codes, receipts and reset links, with one API call. You pay for each recipient that we accept.', cost: '1,000 credits a recipient' },
+      { title: 'Receive and forward', text: 'Point the MX of a domain to us, and write a route for each address or a catch-all. A mail goes to a mailbox or to your webhook.', cost: '1,000 a received mail · +1,000 to forward' },
+      { title: 'Validate addresses', text: 'The syntax, a domain that receives mail, a disposable inbox, a role address, a typo. With the API or in the console.', cost: '100 credits a validation' },
+      { title: 'Signed webhooks', text: 'Your app knows when a mail was delivered, bounced or got a complaint. A try that fails costs nothing.', cost: '100 credits an event' },
+      { title: 'Domains', text: 'Each domain signs with its own DKIM key. 2 DNS records, or one click on Cloudflare.', cost: '3 free, with receiving · then 1,000,000 once' },
     ],
+    free: 'The checks of each send, the suppression list, the apps and the API keys cost nothing. Spam and a refused mail cost nothing too.',
   },
   why: {
-    eyebrow: 'Why 1billion',
-    title: 'Why 1billion?',
-    text: 'Transactional mail is the mail a person waits for. It must arrive, fast, and you must know when it did not.',
-    rows: [
-      {
-        eyebrow: 'Our own MTA',
-        title: 'Your domain, our servers, no middleman',
-        text: 'Some e-mail APIs hand your mail to another provider. We run the sending servers ourselves, and each domain signs with its own DKIM key, stored encrypted. You know who touched each mail: us.',
-      },
-      {
-        eyebrow: 'Checks before the send',
-        title: 'A bad address costs nothing',
-        text: 'Before the API accepts a mail, it checks each recipient for free: the syntax, a domain that receives mail, no disposable inbox, no role address. The first one that fails gets a 422 with the reason, and nothing is sent or charged.',
-      },
-      {
-        eyebrow: 'Follow every mail',
-        title: 'One message for each recipient',
-        text: 'A send to three people makes three messages, each with its status, its tries and the last answer of the remote server. Read it in the console or with one call, and let a signed webhook tell your app.',
-      },
-      {
-        eyebrow: 'Safe retries',
-        title: 'A retried job never sends twice',
-        text: 'Send an Idempotency-Key, and the same key in 30 days returns the first answer. The SDKs try again only on a 503 or a network error, with the same key, so a timeout never turns into two login codes.',
-      },
-    ],
+    cheaper: {
+      eyebrow: 'Why it costs less',
+      title: 'Our own servers, and no monthly fee',
+      text: 'Some e-mail APIs hand your mail to another provider, and that bill is in their price. We run the sending and the receiving servers ourselves.',
+      points: [
+        { title: 'No middleman to pay', text: 'Your mail goes from our servers to the inbox, signed with the DKIM key of your domain.' },
+        { title: 'You buy credits when you need them', text: 'One payment by card. A month with no mail costs nothing.' },
+        { title: 'The balance stays', text: 'What you do not use this month is there the next one. It is good for 12 months after your last purchase, and each purchase renews all of it.' },
+      ],
+    },
+    reliable: {
+      eyebrow: 'It arrives',
+      title: 'The mail your users wait for.',
+      accent: 'In the inbox.',
+      text: 'Transactional mail must arrive, fast, and you must know when it did not.',
+      cards: [
+        { title: 'A bad address costs nothing', text: 'Before the API accepts a mail, it checks each recipient for free. The first one that fails gets a 422 with the reason, and nothing is sent or charged.' },
+        { title: 'One message for each recipient', text: 'Each one has its status, its tries and the last answer of the remote server, in the console, with one call, or by a signed webhook.' },
+        { title: 'A retried job never sends twice', text: 'The same Idempotency-Key in 30 days returns the first answer. The SDKs try again only on a 503 or a network error.' },
+      ],
+    },
     relay: { title: 'A relay', note: 'your mail goes through a third party', hops: ['Your app', 'E-mail API', 'Another MTA', 'Inbox'] },
     ours: { title: '1billion', note: 'our MTA signs with your DKIM', hops: ['Your app', '1billion MTA', 'Inbox'] },
     checks: [
@@ -192,27 +182,38 @@ const en: Copy = {
     ],
   },
   send: {
-    eyebrow: 'One API call',
-    title: 'Send from your stack',
-    text: 'The same login code, from Rails, Node.js, Go or cURL. High priority, so it goes before the other mail of your workspace.',
+    eyebrow: 'Switch in minutes',
+    title: 'One call to send',
+    text: 'The API is plain HTTP and JSON. Add your domain, make a key, and change the call that sends: the same login code, from Rails, Node.js, Go or cURL.',
     link: 'See the SDKs',
     response: 'Response',
   },
   runtimes: {
-    eyebrow: 'Runs where your code runs',
-    title: 'From a Rails app to a Lambda',
-    text: 'The SDKs need only the standard library of their language, and the API is plain HTTP and JSON.',
+    title: 'Runs where your code runs',
     items: [
-      { name: 'Ruby and Rails', how: 'gem 1billion', text: 'A delivery method for ActionMailer, or the client in any Ruby 3.1+ app.' },
-      { name: 'Node.js, Next.js, Bun', how: '@clowk/1billion', text: 'Node.js 22 or newer and Bun: a route, a server action, a job.' },
-      { name: 'Go', how: 'github.com/clowk-in/1billion-go', text: 'One package, the standard library only. Go 1.24 or newer.' },
-      { name: 'AWS Lambda', how: 'Node.js 22+ or Go', text: 'The same SDKs. Give the function a timeout longer than the retries, and an Idempotency-Key from the event.' },
-      { name: 'Any language', how: 'HTTP + JSON', text: 'Rust, Python, PHP, Elixir: one POST /send with your API key. No SDK needed.' },
-      { name: 'From a front end', how: 'through a function', text: 'React, Solid or a PWA on Cloudflare Pages: call your own function or route, and it calls 1billion. Your API key stays on the server.' },
+      { name: 'Ruby and Rails', how: 'gem 1billion' },
+      { name: 'Node.js, Next.js, Bun', how: '@clowk/1billion' },
+      { name: 'Go', how: '1billion-go' },
+      { name: 'AWS Lambda', how: 'Node.js 22+ or Go' },
+      { name: 'Any language', how: 'HTTP + JSON' },
+      { name: 'From a front end', how: 'through a function' },
     ],
-    note: 'The SDK guides have the details for each runtime.',
+  },
+  faq: {
+    eyebrow: 'Questions',
+    title: 'Before you buy',
+    items: [
+      { q: 'What does a credit pay for?', a: 'Everything: 1,000 credits for each recipient of a send, 1,000 for a received mail that a route forwards or sends to your webhook (and 1,000 more to forward it), 100 for a validation, 100 for a webhook event that your app answers. A bad address that a check stops, spam and a refused mail cost nothing.' },
+      { q: 'Do the credits expire?', a: 'They are good for 12 months after your last purchase, and each purchase renews the date of the whole balance. So they do not expire while you buy at least once a year. We send one e-mail 30 days before the date.' },
+      { q: 'What happens when the credits end?', a: 'The API answers 429 and nothing is sent. The free credits of the day come back at midnight, and you can buy a pack at any time: the credits go in right after the payment.' },
+      { q: 'Is there a monthly fee or a contract?', a: 'No. A pack is one payment by card, in Brazilian reais. You buy the next one when you want.' },
+      { q: 'Can I use the credits only to validate addresses?', a: 'Yes. A validation costs 100 credits, so the smallest pack pays for 500,000 of them.' },
+      { q: 'Does the free plan end?', a: 'No. Each workspace gets 100,000 credits every day and 3 domains with receiving, for good, with no card. With a pack balance, the credits of the day do not add: they come back when the balance is under 100,000.' },
+      { q: 'How do I move from another service?', a: 'Add your domain (2 DNS records, or one click on Cloudflare), make an API key, and change the call that sends. The quickstart takes about five minutes.' },
+    ],
   },
   pricing: {
+    eyebrow: 'Transactional e-mail on our own servers',
     title: 'No monthly fee. Your credits do not expire while you use them.',
     text: 'We sell credits, not e-mails: they pay for sends, received mail, forwards, webhooks and validations. Move the controls and see the pack for your use.',
     numbers: 'en-US',
@@ -370,47 +371,41 @@ const pt: Copy = {
     openMenu: 'Abrir menu',
     closeMenu: 'Fechar menu',
   },
-  hero: {
-    badge: 'Novo',
-    pill: 'Saíram os SDKs para Ruby, Node.js e Go',
-    titleA: 'O e-mail que seu usuário espera.',
-    titleB: 'Na caixa de entrada.',
-    text: 'Códigos de login, recibos e links de senha com uma chamada de API. Nós rodamos os servidores de envio, assinamos cada domínio com DKIM, e você acompanha cada e-mail de aceito a entregue.',
-    start: 'Comece grátis',
-    quickstart: 'Ver o guia rápido',
-    note: 'Grátis para sempre: 100.000 créditos todo dia, o bastante para 100 e-mails. Sem cartão.',
-    stats: [
-      { value: '100 mil', label: 'créditos grátis todo dia' },
-      { value: '50', label: 'destinatários por envio' },
-      { value: '30', label: 'dias de histórico' },
+  pays: {
+    eyebrow: 'Um saldo para tudo',
+    title: 'O que os créditos pagam',
+    text: 'Um saldo só paga tudo o que o seu app faz com e-mail. Use para uma coisa só, ou para todas.',
+    items: [
+      { title: 'Enviar', text: 'Códigos de login, recibos e links de senha, com uma chamada de API. Você paga por destinatário que nós aceitamos.', cost: '1.000 créditos por destinatário' },
+      { title: 'Receber e encaminhar', text: 'Aponte o MX de um domínio para nós, e crie uma rota para cada endereço ou um catch-all. O e-mail vai para uma caixa ou para o seu webhook.', cost: '1.000 por e-mail recebido · +1.000 para encaminhar' },
+      { title: 'Validar endereços', text: 'A sintaxe, um domínio que recebe e-mail, caixa descartável, endereço de função, erro de digitação. Pela API ou no console.', cost: '100 créditos por validação' },
+      { title: 'Webhooks assinados', text: 'O seu app sabe quando um e-mail foi entregue, voltou ou recebeu uma reclamação. Tentativa que falha não custa.', cost: '100 créditos por evento' },
+      { title: 'Domínios', text: 'Cada domínio assina com a sua própria chave DKIM. 2 registros no DNS, ou um clique na Cloudflare.', cost: '3 grátis, com recebimento · depois 1.000.000 uma vez' },
     ],
+    free: 'As checagens de cada envio, a lista de supressão, os apps e as chaves de API não custam nada. Spam e e-mail recusado também não.',
   },
   why: {
-    eyebrow: 'Por que o 1billion',
-    title: 'Por que o 1billion?',
-    text: 'E-mail transacional é o e-mail que a pessoa espera. Ele precisa chegar, rápido, e você precisa saber quando não chegou.',
-    rows: [
-      {
-        eyebrow: 'MTA próprio',
-        title: 'Seu domínio, nossos servidores, sem intermediário',
-        text: 'Algumas APIs de e-mail repassam o seu e-mail para outro provedor. Nós rodamos os servidores de envio, e cada domínio assina com a sua própria chave DKIM, guardada criptografada. Você sabe quem tocou em cada e-mail: nós.',
-      },
-      {
-        eyebrow: 'Checagens antes do envio',
-        title: 'Endereço ruim não custa nada',
-        text: 'Antes de aceitar um e-mail, a API checa cada destinatário de graça: a sintaxe, um domínio que recebe e-mail, nenhuma caixa descartável, nenhum endereço de função. O primeiro que falha recebe 422 com o motivo, e nada é enviado nem cobrado.',
-      },
-      {
-        eyebrow: 'Acompanhe cada e-mail',
-        title: 'Uma mensagem para cada destinatário',
-        text: 'Um envio para três pessoas gera três mensagens, cada uma com o seu status, as suas tentativas e a última resposta do servidor remoto. Veja no console ou com uma chamada, e deixe um webhook assinado avisar o seu app.',
-      },
-      {
-        eyebrow: 'Retentativas seguras',
-        title: 'Um job repetido nunca envia duas vezes',
-        text: 'Mande uma Idempotency-Key, e a mesma chave em 30 dias devolve a primeira resposta. Os SDKs só tentam de novo num 503 ou num erro de rede, com a mesma chave, então um timeout nunca vira dois códigos de login.',
-      },
-    ],
+    cheaper: {
+      eyebrow: 'Por que custa menos',
+      title: 'Servidores próprios, e sem mensalidade',
+      text: 'Algumas APIs de e-mail repassam o seu e-mail para outro provedor, e essa conta está no preço delas. Nós rodamos os servidores de envio e de recebimento.',
+      points: [
+        { title: 'Sem intermediário para pagar', text: 'O seu e-mail sai dos nossos servidores para a caixa de entrada, assinado com a chave DKIM do seu domínio.' },
+        { title: 'Você compra créditos quando precisa', text: 'Um pagamento no cartão. Um mês sem enviar não custa nada.' },
+        { title: 'O saldo fica', text: 'O que você não usa neste mês continua lá no próximo. Ele vale 12 meses depois da sua última compra, e cada compra renova tudo.' },
+      ],
+    },
+    reliable: {
+      eyebrow: 'Chega',
+      title: 'O e-mail que seu usuário espera.',
+      accent: 'Na caixa de entrada.',
+      text: 'E-mail transacional precisa chegar, rápido, e você precisa saber quando não chegou.',
+      cards: [
+        { title: 'Endereço ruim não custa nada', text: 'Antes de aceitar um e-mail, a API checa cada destinatário de graça. O primeiro que falha recebe 422 com o motivo, e nada é enviado nem cobrado.' },
+        { title: 'Uma mensagem para cada destinatário', text: 'Cada uma tem o seu status, as suas tentativas e a última resposta do servidor remoto, no console, com uma chamada, ou por um webhook assinado.' },
+        { title: 'Um job repetido nunca envia duas vezes', text: 'A mesma Idempotency-Key em 30 dias devolve a primeira resposta. Os SDKs só tentam de novo num 503 ou num erro de rede.' },
+      ],
+    },
     relay: { title: 'Um relay', note: 'seu e-mail passa por um terceiro', hops: ['Seu app', 'API de e-mail', 'Outro MTA', 'Caixa de entrada'] },
     ours: { title: '1billion', note: 'nosso MTA assina com o seu DKIM', hops: ['Seu app', 'MTA do 1billion', 'Caixa de entrada'] },
     checks: [
@@ -433,27 +428,38 @@ const pt: Copy = {
     ],
   },
   send: {
-    eyebrow: 'Uma chamada de API',
-    title: 'Envie da sua stack',
-    text: 'O mesmo código de login, em Rails, Node.js, Go ou cURL. Prioridade alta, para ir antes dos outros e-mails do seu workspace.',
+    eyebrow: 'Troque em minutos',
+    title: 'Uma chamada para enviar',
+    text: 'A API é HTTP e JSON simples. Adicione o seu domínio, crie uma chave, e troque a chamada de envio: o mesmo código de login, em Rails, Node.js, Go ou cURL.',
     link: 'Ver os SDKs',
     response: 'Resposta',
   },
   runtimes: {
-    eyebrow: 'Roda onde o seu código roda',
-    title: 'De um app Rails a uma Lambda',
-    text: 'Os SDKs precisam só da biblioteca padrão da linguagem, e a API é HTTP e JSON simples.',
+    title: 'Roda onde o seu código roda',
     items: [
-      { name: 'Ruby e Rails', how: 'gem 1billion', text: 'Um delivery method para o ActionMailer, ou o client em qualquer app Ruby 3.1+.' },
-      { name: 'Node.js, Next.js, Bun', how: '@clowk/1billion', text: 'Node.js 22 ou mais novo e Bun: uma rota, uma server action, um job.' },
-      { name: 'Go', how: 'github.com/clowk-in/1billion-go', text: 'Um pacote, só a biblioteca padrão. Go 1.24 ou mais novo.' },
-      { name: 'AWS Lambda', how: 'Node.js 22+ ou Go', text: 'Os mesmos SDKs. Dê à função um timeout maior que as retentativas, e uma Idempotency-Key vinda do evento.' },
-      { name: 'Qualquer linguagem', how: 'HTTP + JSON', text: 'Rust, Python, PHP, Elixir: um POST /send com a sua chave de API. Sem SDK.' },
-      { name: 'De um front-end', how: 'por uma função', text: 'React, Solid ou uma PWA no Cloudflare Pages: chame a sua função ou rota, e ela chama o 1billion. A chave de API fica no servidor.' },
+      { name: 'Ruby e Rails', how: 'gem 1billion' },
+      { name: 'Node.js, Next.js, Bun', how: '@clowk/1billion' },
+      { name: 'Go', how: '1billion-go' },
+      { name: 'AWS Lambda', how: 'Node.js 22+ ou Go' },
+      { name: 'Qualquer linguagem', how: 'HTTP + JSON' },
+      { name: 'De um front-end', how: 'por uma função' },
     ],
-    note: 'Os guias dos SDKs têm os detalhes de cada runtime.',
+  },
+  faq: {
+    eyebrow: 'Perguntas',
+    title: 'Antes de comprar',
+    items: [
+      { q: 'O que um crédito paga?', a: 'Tudo: 1.000 créditos por destinatário de um envio, 1.000 por e-mail recebido que uma rota encaminha ou entrega ao seu webhook (e mais 1.000 para encaminhar), 100 por validação, 100 por evento de webhook que o seu app responde. Endereço ruim que uma checagem barra, spam e e-mail recusado não custam nada.' },
+      { q: 'Os créditos vencem?', a: 'Eles valem 12 meses depois da sua última compra, e cada compra renova o prazo de todo o saldo. Então eles não vencem enquanto você compra pelo menos uma vez por ano. Avisamos por e-mail 30 dias antes da data.' },
+      { q: 'O que acontece quando os créditos acabam?', a: 'A API responde 429 e nada é enviado. Os créditos grátis do dia voltam à meia-noite, e você pode comprar um pacote a qualquer hora: os créditos entram logo depois do pagamento.' },
+      { q: 'Tem mensalidade ou contrato?', a: 'Não. Um pacote é um pagamento único no cartão, em reais. Você compra o próximo quando quiser.' },
+      { q: 'Posso usar os créditos só para validar endereços?', a: 'Pode. Uma validação custa 100 créditos, então o menor pacote paga 500.000 validações.' },
+      { q: 'O plano grátis acaba?', a: 'Não. Cada workspace tem 100.000 créditos todo dia e 3 domínios com recebimento, para sempre, sem cartão. Com saldo de pacote, os créditos do dia não somam: eles voltam quando o saldo fica abaixo de 100.000.' },
+      { q: 'Como eu migro de outro serviço?', a: 'Adicione o seu domínio (2 registros no DNS, ou um clique na Cloudflare), crie uma chave de API, e troque a chamada de envio. O guia rápido leva uns cinco minutos.' },
+    ],
   },
   pricing: {
+    eyebrow: 'E-mail transacional em servidores próprios',
     title: 'Sem mensalidade. Seus créditos não vencem enquanto você usa.',
     text: 'Vendemos créditos, não e-mails: eles pagam envio, recebimento, encaminhamento, webhook e validação. Mexa nos controles e veja o pacote do seu uso.',
     numbers: 'pt-BR',

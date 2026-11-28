@@ -244,14 +244,6 @@ body {
   color: #4c4470;
 }
 
-/* landing: the routes of the hero art. A dot travels each route, and the
-   motion stops when the reader asks for less. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-dot {
-    display: none;
-  }
-}
-
 /* blog: a light theme, for the blog only (the rest of the site is dark). It
    follows the OS setting; the switch in the top bar sets
    html[data-blog-theme] and wins. Code blocks stay dark in both themes: the
@@ -417,4 +409,13 @@ body {
 .calc-range:focus-visible {
   outline: 2px solid var(--color-brandtext);
   outline-offset: 2px;
+}
+
+/* faq: no marker of the browser, and the arrow turns when the answer is open */
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
 }

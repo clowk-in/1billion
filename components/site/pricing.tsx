@@ -12,6 +12,8 @@ export function Pricing({ locale }: { locale: Locale }) {
     <section id="pricing" className="scroll-mt-20">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-14 pt-[calc(env(safe-area-inset-top)+96px)] md:gap-8 md:px-6 md:pb-20 md:pt-[calc(env(safe-area-inset-top)+112px)]">
         <div className="flex max-w-3xl flex-col gap-3">
+          <p className="font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-brandtext">{t.eyebrow}</p>
+
           <h1 className="font-display text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink md:text-[48px]">{t.title}</h1>
 
           <p className="text-[15.5px] leading-relaxed text-sub md:text-[17px]">{t.text}</p>

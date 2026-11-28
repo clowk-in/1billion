@@ -4,87 +4,88 @@ import { copy, type Locale } from '@/lib/i18n';
 
 type Copy = (typeof copy)['en']['why'];
 
-// The color of each row eyebrow, in the order of copy.why.rows.
-const tones = ['text-brandtext', 'text-ok', 'text-amber', 'text-[#7cc4fa]'];
-
-// The color of each result in the two mono tables.
+// The color of each result in the two mono tables, and of each step of the journey.
 const checkTones = ['text-ok', 'text-amber', 'text-[#ff8a8a]', 'text-[#ff8a8a]'];
 const retryTones = ['text-ok', 'text-ok', 'text-amber', 'text-sub'];
 const journeyTones = ['bg-brandtext', 'bg-brandtext', 'bg-amber', 'bg-ok'];
 
-export function Why({ locale }: { locale: Locale }) {
+// Why the price is low: our own servers (the two routes side by side), no
+// monthly fee, and a balance that stays.
+export function Cheaper({ locale }: { locale: Locale }) {
   const t = copy[locale].why;
 
-  const visuals: ReactNode[] = [
-    <RouteCompare key="routes" t={t} />,
+  return (
+    <section className="border-t border-line">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 md:px-6 md:py-24 lg:grid-cols-2 lg:gap-16">
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <p className="font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-ok">{t.cheaper.eyebrow}</p>
+
+            <h2 className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink md:text-[40px]">{t.cheaper.title}</h2>
+
+            <p className="text-[16px] leading-relaxed text-sub md:text-[17px]">{t.cheaper.text}</p>
+          </div>
+
+          <ul className="flex flex-col gap-4">
+            {t.cheaper.points.map(point => (
+              <li key={point.title} className="flex flex-col gap-1 border-l-2 border-brandtext/60 pl-4">
+                <span className="text-[16px] font-semibold text-ink">{point.title}</span>
+
+                <span className="text-[15px] leading-relaxed text-sub">{point.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+          <RouteCard title={t.relay.title} note={t.relay.note} hops={t.relay.hops} />
+
+          <RouteCard title={t.ours.title} note={t.ours.note} hops={t.ours.hops} strong />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// What makes the mail arrive, and what tells you when it did not: three
+// cards, each with a small proof under its text.
+export function Reliable({ locale }: { locale: Locale }) {
+  const t = copy[locale].why;
+
+  const proofs: ReactNode[] = [
     <MonoTable key="checks" rows={t.checks} tones={checkTones} />,
     <Timeline key="journey" steps={t.journey} />,
     <MonoTable key="retries" rows={t.retries} tones={retryTones} />,
   ];
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6 md:py-32">
-      <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
-        <p className="font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-brandtext">{t.eyebrow}</p>
+    <section className="border-t border-line bg-deep/40">
+      <div className="mx-auto w-full max-w-6xl px-4 py-14 md:px-6 md:py-24">
+        <div className="flex max-w-3xl flex-col gap-3">
+          <p className="font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-amber">{t.reliable.eyebrow}</p>
 
-        <h2 className="font-display text-[30px] font-extrabold leading-tight tracking-[-0.035em] text-ink md:text-[56px]">
-          {t.title}
-        </h2>
+          <h2 className="font-display text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink md:text-[48px]">
+            {t.reliable.title} <span className="text-brandtext">{t.reliable.accent}</span>
+          </h2>
 
-        <p className="text-[16px] leading-relaxed text-sub md:text-[19px]">{t.text}</p>
-      </div>
+          <p className="text-[16px] leading-relaxed text-sub md:text-[17px]">{t.reliable.text}</p>
+        </div>
 
-      <div className="mt-8 flex flex-col md:mt-16">
-        {t.rows.map((row, index) => (
-          <WhyRow
-            key={row.eyebrow}
-            eyebrow={row.eyebrow}
-            title={row.title}
-            text={row.text}
-            tone={tones[index]}
-            visual={visuals[index]}
-            last={index === t.rows.length - 1}
-          />
-        ))}
+        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {t.reliable.cards.map((card, index) => (
+            <div key={card.title} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-panel p-6">
+              <div className="flex flex-col gap-2">
+                <h3 className="text-[18px] font-semibold leading-snug text-ink">{card.title}</h3>
+
+                <p className="text-[15px] leading-relaxed text-sub">{card.text}</p>
+              </div>
+
+              <div className="mt-auto border-t border-line pt-4">{proofs[index]}</div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
-  );
-}
-
-type RowProps = {
-  eyebrow: string;
-  title: string;
-  text: string;
-  tone: string;
-  visual: ReactNode;
-  last: boolean;
-};
-
-function WhyRow({ eyebrow, title, text, tone, visual, last }: RowProps) {
-  const border = last ? '' : 'border-b border-line';
-
-  return (
-    <div className={`grid grid-cols-1 items-center gap-6 py-10 md:gap-10 md:py-14 lg:grid-cols-2 lg:gap-16 ${border}`}>
-      <div className="flex min-w-0 flex-col gap-4">
-        <p className={`font-mono text-[13px] font-medium uppercase tracking-[0.16em] ${tone}`}>{eyebrow}</p>
-
-        <h3 className="font-display text-[26px] font-bold tracking-[-0.02em] text-ink md:text-[30px]">{title}</h3>
-
-        <p className="text-[16px] leading-relaxed text-sub md:text-[17px]">{text}</p>
-      </div>
-
-      <div className="min-w-0">{visual}</div>
-    </div>
-  );
-}
-
-function RouteCompare({ t }: { t: Copy }) {
-  return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <RouteCard title={t.relay.title} note={t.relay.note} hops={t.relay.hops} />
-
-      <RouteCard title={t.ours.title} note={t.ours.note} hops={t.ours.hops} strong />
-    </div>
   );
 }
 
@@ -130,34 +131,31 @@ function MonoTable({ rows, tones }: { rows: MonoRow[]; tones: string[] }) {
   return (
     <ul className="flex flex-col">
       {rows.map((row, index) => (
-        <li
-          key={row.left}
-          className={`flex flex-col gap-1 py-4 font-mono text-[13.5px] sm:flex-row sm:items-center sm:justify-between sm:gap-6 ${index > 0 ? 'border-t border-line' : ''}`}
-        >
+        <li key={row.left} className={`flex flex-col gap-0.5 py-2.5 font-mono text-[12.5px] ${index > 0 ? 'border-t border-line' : ''}`}>
           <span className="text-ink">{row.left}</span>
 
-          <span className={`sm:text-right ${tones[index]}`}>{row.right}</span>
+          <span className={tones[index]}>{row.right}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-function Timeline({ steps }: { steps: { status: string; text: string }[] }) {
+function Timeline({ steps }: { steps: Copy['journey'] }) {
   return (
     <ol className="flex flex-col">
       {steps.map((step, index) => (
-        <li key={step.status} className="flex gap-4">
+        <li key={step.status} className="flex gap-3.5">
           <div className="flex flex-col items-center">
-            <span className={`mt-1.5 size-3 flex-none rounded-full ${journeyTones[index]}`} aria-hidden="true" />
+            <span className={`mt-1.5 size-2.5 flex-none rounded-full ${journeyTones[index]}`} aria-hidden="true" />
 
             {index < steps.length - 1 && <span className="w-px flex-1 bg-line2" aria-hidden="true" />}
           </div>
 
-          <div className="flex flex-col gap-1 pb-6">
-            <span className="font-mono text-[14px] text-ink">{step.status}</span>
+          <div className="flex flex-col gap-0.5 pb-4">
+            <span className="font-mono text-[13px] text-ink">{step.status}</span>
 
-            <span className="text-[14px] text-sub">{step.text}</span>
+            <span className="text-[13px] text-sub">{step.text}</span>
           </div>
         </li>
       ))}

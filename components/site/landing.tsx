@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 
 import { Cta } from '@/components/site/cta';
+import { Faq } from '@/components/site/faq';
 import { Footer } from '@/components/site/footer';
 import { Header } from '@/components/site/header';
-import { Hero } from '@/components/site/hero';
+import { Pays } from '@/components/site/pays';
 import { Pricing } from '@/components/site/pricing';
 import { Runtimes } from '@/components/site/runtimes';
 import { SendExample } from '@/components/site/send-example';
-import { Why } from '@/components/site/why';
+import { Cheaper, Reliable } from '@/components/site/why';
 import { copy, home, htmlLang, type Locale, ogLocale } from '@/lib/i18n';
 import { clowk, JsonLd, shareImageFor } from '@/lib/seo';
 import { site } from '@/lib/site';
@@ -76,6 +77,9 @@ function structuredData(locale: Locale) {
   };
 }
 
+// The order follows the questions of a person who comes for the price: how
+// much it costs, what the credits pay for, why it costs less, how hard the
+// switch is, whether the mail arrives, what if, and how to start.
 export function Landing({ locale }: { locale: Locale }) {
   const other: Locale = locale === 'en' ? 'pt-br' : 'en';
 
@@ -88,13 +92,17 @@ export function Landing({ locale }: { locale: Locale }) {
       <main className="flex-1" lang={htmlLang[locale]}>
         <Pricing locale={locale} />
 
-        <Hero locale={locale} />
+        <Pays locale={locale} />
+
+        <Cheaper locale={locale} />
 
         <SendExample locale={locale} />
 
-        <Why locale={locale} />
-
         <Runtimes locale={locale} />
+
+        <Reliable locale={locale} />
+
+        <Faq locale={locale} />
 
         <Cta locale={locale} />
       </main>
