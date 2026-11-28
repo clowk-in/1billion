@@ -12,10 +12,10 @@ export function Pricing({ locale }: { locale: Locale }) {
 
   return (
     <section id="pricing" className="flex scroll-mt-20 flex-col gap-6 pb-14 pt-[calc(env(safe-area-inset-top)+96px)] md:gap-8 md:pb-20 md:pt-[calc(env(safe-area-inset-top)+112px)]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 md:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 text-center md:px-6">
         <p className="font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-brandtext">{t.eyebrow}</p>
 
-        <h1 className="max-w-3xl font-display text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink md:text-[48px]">{t.title}</h1>      </div>
+        <h1 className="max-w-4xl text-balance font-display text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink md:text-[48px]">{t.title}</h1>      </div>
 
       <Calculator locale={locale} />
 
