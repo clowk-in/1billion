@@ -75,76 +75,102 @@ export function Calculator({ locale }: { locale: Locale }) {
   const picked = result.rows.find(row => row.pack.id === result.pick?.id);
 
   const verdict = picked
-    ? t.verdict(nameOf(picked.pack), lasts(picked.months), money(picked.pack.price_cents))
+    ? t.verdict(nameOf(picked.pack), lasts(picked.months))
     : t.freeFits(number(pricing.free.daily_credits));
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="overflow-hidden rounded-xl border border-line bg-panel">
-        <div role="group" aria-label={t.scenarios} className="flex flex-wrap gap-2 border-b border-line p-4">
-          {(Object.keys(presets) as Preset[]).map(name => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={preset === name}
-              onClick={() => pick(name)}
-              className="calc-preset rounded-full border border-line2 px-3.5 py-1.5 text-[13px] font-medium text-ink hover:bg-panel2"
-            >
-              {t.presets[name]}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <div className="flex min-w-0 flex-col gap-4 border-b border-line p-4 md:border-b-0 md:border-r md:p-5">
-            {fields.map(field => (
-              <Slider
-                key={field}
-                id={`calc-${field}`}
-                label={t.fields[field].label}
-                note={notes[field]}
-                value={use[field]}
-                range={ranges[field]}
-                number={number}
-                onChange={value => change(field, value)}
-              />
+      <div className="mx-auto w-full max-w-[1440px] px-4 md:px-6">
+        <div className="overflow-hidden rounded-2xl border border-line2 bg-panel shadow-[0_0_0_1px_rgba(185,162,255,0.1),0_30px_90px_-40px_rgba(106,53,230,0.55)]">
+          <div role="group" aria-label={t.scenarios} className="flex flex-wrap gap-2 border-b border-line p-4 md:px-6">
+            {(Object.keys(presets) as Preset[]).map(name => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={preset === name}
+                onClick={() => pick(name)}
+                className="calc-preset rounded-full border border-line2 px-3.5 py-1.5 text-[13px] font-medium text-ink hover:bg-panel2"
+              >
+                {t.presets[name]}
+              </button>
             ))}
           </div>
 
-          <div aria-live="polite" className="flex min-w-0 flex-col gap-2.5 bg-panel2/60 p-4 md:p-5">
-            <b className="text-[15px] text-ink">{t.estimate}</b>
-
-            <Sum label={t.sums.send} value={number(result.sums.send)} />
-            <Sum label={t.sums.receive} value={number(result.sums.receive)} />
-            <Sum label={t.sums.validation} value={number(result.sums.validation)} />
-
-            <div className="flex justify-between gap-3 border-t border-line2 pt-2.5 text-[15px] font-semibold text-ink">
-              <span>{t.month}</span>
-              <span className="font-mono tabular-nums">{number(result.month)}</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)_minmax(0,0.85fr)]">
+            <div className="flex min-w-0 flex-col gap-4 border-b border-line p-4 md:border-r md:p-6 xl:border-b-0">
+              {fields.map(field => (
+                <Slider
+                  key={field}
+                  id={`calc-${field}`}
+                  label={t.fields[field].label}
+                  note={notes[field]}
+                  value={use[field]}
+                  range={ranges[field]}
+                  number={number}
+                  onChange={value => change(field, value)}
+                />
+              ))}
             </div>
 
-            <div className="flex justify-between gap-3 text-[14px] text-sub">
-              <span>{t.setup}</span>
-              <span className="font-mono tabular-nums">{number(result.setup)}</span>
+            <div aria-live="polite" className="flex min-w-0 flex-col gap-2.5 border-b border-line bg-panel2/60 p-4 md:p-6 xl:border-b-0 xl:border-r">
+              <b className="text-[15px] text-ink">{t.estimate}</b>
+
+              <Sum label={t.sums.send} value={number(result.sums.send)} />
+              <Sum label={t.sums.receive} value={number(result.sums.receive)} />
+              <Sum label={t.sums.validation} value={number(result.sums.validation)} />
+
+              <div className="flex justify-between gap-3 border-t border-line2 pt-2.5 text-[15px] font-semibold text-ink">
+                <span>{t.month}</span>
+                <span className="font-mono tabular-nums">{number(result.month)}</span>
+              </div>
+
+              <div className="flex justify-between gap-3 text-[14px] text-sub">
+                <span>{t.setup}</span>
+                <span className="font-mono tabular-nums">{number(result.setup)}</span>
+              </div>
+
+              <p className="mt-auto pt-3 text-[12.5px] text-sub">{t.estimateNote}</p>
             </div>
 
-            <p className="mt-1 rounded-md border border-ok/40 bg-ok/10 px-3.5 py-3 text-[14.5px] font-medium text-ink">{verdict}</p>
+            <div aria-live="polite" className="flex min-w-0 flex-col gap-3 bg-ok/[0.07] p-4 md:col-span-2 md:p-6 xl:col-span-1">
+              <span className="inline-flex w-fit items-center gap-1 rounded-full border border-ok/50 bg-ok/10 px-2.5 py-0.5 text-[12px] font-semibold text-ok">
+                <Check size={13} aria-hidden="true" />
+                {t.recommended}
+              </span>
 
-            <p className="text-[12.5px] text-sub">{t.estimateNote}</p>
+              <h2 className="text-[20px] font-semibold text-ink">{picked ? nameOf(picked.pack) : t.free.title}</h2>
+
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] text-ink">{money(picked ? picked.pack.price_cents : 0)}</span>
+                <span className="text-[13px] text-sub">{picked ? t.once : ''}</span>
+              </div>
+
+              <p className="font-mono text-[14px] tabular-nums text-ink">
+                {picked ? t.credits(number(picked.pack.credits)) : t.freeDaily(number(pricing.free.daily_credits))}
+              </p>
+
+              <p className="text-[14.5px] leading-relaxed text-sub">{verdict}</p>
+
+              <a
+                href={picked ? `${site.app}/buy?pack=${picked.pack.id}` : site.app}
+                className="btn-buy mt-auto rounded-md px-5 py-3.5 text-center text-[16px] font-bold"
+              >
+                {picked ? t.buy(nameOf(picked.pack)) : t.free.cta}
+              </a>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 md:grid-cols-3 md:px-6">
         {result.rows.map(({ pack, months }) => {
           const on = pack.id === result.pick?.id;
           const frame = on ? 'border-ok/50 bg-ok/[0.07]' : 'border-line bg-panel';
-          const button = on ? 'btn-buy' : 'border border-line2 text-ink hover:bg-panel2';
 
           return (
-            <div key={pack.id} className={`flex min-w-0 flex-col gap-3.5 rounded-xl border p-5 md:p-6 ${frame}`}>
+            <div key={pack.id} className={`flex min-w-0 flex-col gap-3 rounded-xl border p-5 ${frame}`}>
               <div className="flex min-h-[26px] items-center justify-between gap-3">
-                <h3 className="text-[17px] font-semibold text-ink">{nameOf(pack)}</h3>
+                <h3 className="text-[16px] font-semibold text-ink">{nameOf(pack)}</h3>
 
                 {on && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-ok/50 bg-ok/10 px-2.5 py-0.5 text-[12px] font-semibold text-ok">
@@ -155,11 +181,11 @@ export function Calculator({ locale }: { locale: Locale }) {
               </div>
 
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="font-display text-[34px] font-extrabold tracking-[-0.03em] text-ink">{money(pack.price_cents)}</span>
+                <span className="font-display text-[28px] font-extrabold tracking-[-0.03em] text-ink">{money(pack.price_cents)}</span>
                 <span className="text-[13px] text-sub">{t.once}</span>
               </div>
 
-              <p className="font-mono text-[14px] tabular-nums text-ink">{t.credits(number(pack.credits))}</p>
+              <p className="font-mono text-[13.5px] tabular-nums text-ink">{t.credits(number(pack.credits))}</p>
 
               <ul className="flex flex-col gap-1.5 text-[14px] text-sub">
                 <li>{t.sends(number(pack.credits / pricing.costs.send))}</li>
@@ -171,7 +197,7 @@ export function Calculator({ locale }: { locale: Locale }) {
 
               <a
                 href={`${site.app}/buy?pack=${pack.id}`}
-                className={`mt-auto rounded-md px-5 py-3 text-center text-[15px] font-semibold ${button}`}
+                className="mt-auto rounded-md border border-line2 px-5 py-2.5 text-center text-[15px] font-semibold text-ink hover:bg-panel2"
               >
                 {t.buy(nameOf(pack))}
               </a>

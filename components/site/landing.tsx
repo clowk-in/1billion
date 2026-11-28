@@ -79,7 +79,7 @@ function structuredData(locale: Locale) {
 }
 
 // The order follows the questions of a person who comes for the price: how
-// much it costs, what the credits pay for, what the console looks like, how
+// much it costs, what the console looks like, what the credits pay for, how
 // hard the switch is, whether the mail arrives, what if, and how to start.
 export function Landing({ locale }: { locale: Locale }) {
   const other: Locale = locale === 'en' ? 'pt-br' : 'en';
@@ -93,9 +93,9 @@ export function Landing({ locale }: { locale: Locale }) {
       <main className="flex-1" lang={htmlLang[locale]}>
         <Pricing locale={locale} />
 
-        <Pays locale={locale} />
-
         <Control locale={locale} />
+
+        <Pays locale={locale} />
 
         <SendExample locale={locale} />
 

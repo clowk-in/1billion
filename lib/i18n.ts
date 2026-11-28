@@ -85,7 +85,8 @@ type Copy = {
     setup: string;
     estimateNote: string;
     freeFits: (credits: string) => string;
-    verdict: (pack: string, lasts: string, price: string) => string;
+    freeDaily: (credits: string) => string;
+    verdict: (pack: string, lasts: string) => string;
     lasts: { forever: string; under: string; months: (n: string, one: boolean) => string; years: (n: number) => string; over: string };
     packNames: Record<string, string>;
     once: string;
@@ -225,7 +226,8 @@ const en: Copy = {
     setup: 'Setup, one time',
     estimateNote: 'It is an estimate. Spam, a refusal and a drop cost nothing.',
     freeFits: credits => `Free is enough: this use fits the ${credits} credits of each day.`,
-    verdict: (pack, lasts, price) => `${pack}: lasts ${lasts} at this use, for ${price}.`,
+    freeDaily: credits => `${credits} credits every day`,
+    verdict: (_pack, lasts) => `Lasts ${lasts} at this use. One payment by card, and the credits stay while you use them.`,
     lasts: {
       forever: 'with no end',
       under: 'less than 1 month',
@@ -467,7 +469,8 @@ const pt: Copy = {
     setup: 'Configuração, uma vez',
     estimateNote: 'É uma estimativa. Spam, recusa e descarte não custam.',
     freeFits: credits => `O Free basta: este uso cabe nos ${credits} créditos do dia.`,
-    verdict: (pack, lasts, price) => `${pack}: dura ${lasts} neste uso, por ${price}.`,
+    freeDaily: credits => `${credits} créditos todo dia`,
+    verdict: (_pack, lasts) => `Dura ${lasts} neste uso. Um pagamento no cartão, e os créditos ficam enquanto você usa.`,
     lasts: {
       forever: 'sem fim',
       under: 'menos de 1 mês',
