@@ -28,6 +28,9 @@ node scripts/og.mjs   # the share images, after a change of the tagline or the o
 ## Rules
 
 - **True facts only:** limits, prices and statuses come from the API docs of 1billion. Never invent numbers.
+- **Prices:** `public/pricing.json` is a copy of the price file of the service, and the calculator of the
+  landing page (`components/site/calculator.tsx`, `lib/calculator.ts`) reads only it. Never edit it by hand:
+  the maintainer writes it again from the service after a change of a price.
 - **Both languages** for the landing page and the blog.
 - **Pnpm only.** ESLint flat config with the blank-line rules; no comments inside JSX.
 - **Validate the UI** with a headless screenshot (1440 and 360) before you finish a visual change.

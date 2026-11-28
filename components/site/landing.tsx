@@ -86,6 +86,8 @@ export function Landing({ locale }: { locale: Locale }) {
       <Header locale={locale} alternate={home[other]} />
 
       <main className="flex-1" lang={htmlLang[locale]}>
+        <Pricing locale={locale} />
+
         <Hero locale={locale} />
 
         <SendExample locale={locale} />
@@ -93,8 +95,6 @@ export function Landing({ locale }: { locale: Locale }) {
         <Why locale={locale} />
 
         <Runtimes locale={locale} />
-
-        <Pricing locale={locale} />
 
         <Cta locale={locale} />
       </main>

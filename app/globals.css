@@ -356,3 +356,65 @@ body {
   --color-fd-accent: #1d1833;
   --color-fd-accent-foreground: #eeebf7;
 }
+
+/* pricing calculator: the scenario that is on */
+.calc-preset[aria-pressed='true'] {
+  border-color: var(--color-brandtext);
+  background: var(--color-brandwash);
+  color: var(--color-brandtext);
+}
+
+/* pricing calculator: our own slider. --fill is the filled share of the track. */
+.calc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.calc-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--color-brandtext) var(--fill, 0%), var(--color-line2) var(--fill, 0%));
+}
+
+.calc-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line2);
+}
+
+.calc-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-brandtext);
+}
+
+.calc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 24px;
+  margin-top: -10px;
+  border: 2px solid var(--color-brandtext);
+  border-radius: 4px;
+  background: var(--color-bg);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+.calc-range::-moz-range-thumb {
+  width: 10px;
+  height: 20px;
+  border: 2px solid var(--color-brandtext);
+  border-radius: 4px;
+  background: var(--color-bg);
+}
+
+.calc-range:focus-visible {
+  outline: 2px solid var(--color-brandtext);
+  outline-offset: 2px;
+}

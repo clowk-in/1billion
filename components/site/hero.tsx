@@ -8,8 +8,8 @@ import { site } from '@/lib/site';
 
 // A large rounded card in a deep purple gradient, almost as wide as the
 // screen, as on solidjs.com.
-// It fills the screen from the menu down to the stats bar, so the bar sits
-// at the fold, and it is wider than the content of the rest of the page.
+// It comes after the pricing (the first screen of the page), so its title is
+// an h2, and it is wider than the content of the rest of the page.
 // The height stops at 860px, so a tall screen does not stretch it.
 const cardClass = [
   'relative flex overflow-hidden rounded-[28px] border border-white/10',
@@ -22,7 +22,7 @@ export function Hero({ locale }: { locale: Locale }) {
   const t = copy[locale].hero;
 
   return (
-    <section className="w-full px-4 pt-[calc(env(safe-area-inset-top)+80px)]">
+    <section className="w-full px-4 pt-2">
       <div className={cardClass}>
         <HeroArt />
 
@@ -37,10 +37,10 @@ export function Hero({ locale }: { locale: Locale }) {
           </Link>
 
           <div className="mt-auto grid grid-cols-1 items-end gap-10 pt-24 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-            <h1 className="font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white md:text-[76px]">
+            <h2 className="font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white md:text-[76px]">
               {t.titleA}
               <span className="block text-[#cdbfff]">{t.titleB}</span>
-            </h1>
+            </h2>
 
             <div className="flex min-w-0 flex-col gap-6">
               <p className="text-[17px] leading-relaxed text-white/85 md:text-[18px]">{t.text}</p>

@@ -1,0 +1,37 @@
+{
+  "currency": "BRL",
+  "validity_months": 12,
+  "free": {
+    "daily_credits": 100000,
+    "domains": 3
+  },
+  "costs": {
+    "send": 1000,
+    "receive": 1000,
+    "forward": 1000,
+    "webhook": 100,
+    "validation": 100,
+    "domain": 1000000,
+    "receiving": 1000000
+  },
+  "packs": [
+    {
+      "id": "pack_50m",
+      "name": "Pacote 50 mi",
+      "credits": 50000000,
+      "price_cents": 4900
+    },
+    {
+      "id": "pack_250m",
+      "name": "Pacote 250 mi",
+      "credits": 250000000,
+      "price_cents": 14900
+    },
+    {
+      "id": "pack_1b",
+      "name": "Pacote 1 bi",
+      "credits": 1000000000,
+      "price_cents": 39900
+    }
+  ]
+}

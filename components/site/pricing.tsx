@@ -1,67 +1,42 @@
-import { Check } from 'lucide-react';
-
+import { Calculator } from '@/components/site/calculator';
 import { copy, type Locale } from '@/lib/i18n';
 import { site } from '@/lib/site';
 
+// The first screen of the landing page: the promise in one line, then the
+// calculator and the packs. A visitor from a post on a phone sees the price
+// before anything else. The top padding leaves room for the fixed header.
 export function Pricing({ locale }: { locale: Locale }) {
   const t = copy[locale].pricing;
 
   return (
-    <section id="pricing" className="scroll-mt-20 border-t border-line">
-      <div className="mx-auto w-full max-w-6xl px-4 py-20 md:px-6 md:py-28">
-        <h2 className="max-w-2xl font-display text-[30px] font-bold leading-tight tracking-[-0.03em] text-ink md:text-[40px]">
-          {t.title}
-        </h2>
+    <section id="pricing" className="scroll-mt-20">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-14 pt-[calc(env(safe-area-inset-top)+96px)] md:gap-8 md:px-6 md:pb-20 md:pt-[calc(env(safe-area-inset-top)+112px)]">
+        <div className="flex max-w-3xl flex-col gap-3">
+          <h1 className="font-display text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink md:text-[48px]">{t.title}</h1>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <PlanCard {...t.free} cta={{ href: site.app, label: t.free.cta }} strong />
+          <p className="text-[15.5px] leading-relaxed text-sub md:text-[17px]">{t.text}</p>
+        </div>
 
-          <PlanCard {...t.pack} cta={{ href: site.app, label: t.pack.cta }} />
+        <Calculator locale={locale} />
+
+        <p className="text-center text-[14.5px] leading-relaxed text-sub">
+          <b className="font-semibold text-ink">{t.validity.strong}</b> {t.validity.rest}
+          <br />
+          {t.validity.card}
+        </p>
+
+        <div className="flex flex-col items-start gap-4 rounded-xl border border-brand bg-brandwash/40 p-5 md:flex-row md:items-center md:justify-between md:p-6">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2 className="text-[17px] font-semibold text-ink">{t.free.title}</h2>
+
+            <p className="text-[14.5px] leading-relaxed text-sub">{t.free.text}</p>
+          </div>
+
+          <a href={site.app} className="btn-buy w-full flex-none rounded-md px-5 py-3 text-center text-[15px] font-semibold md:w-auto">
+            {t.free.cta}
+          </a>
         </div>
       </div>
     </section>
-  );
-}
-
-type Plan = {
-  name: string;
-  price: string;
-  note: string;
-  items: string[];
-  cta: { href: string; label: string };
-  strong?: boolean;
-};
-
-function PlanCard({ name, price, note, items, cta, strong }: Plan) {
-  const frame = strong ? 'border-brand bg-brandwash/40' : 'border-line bg-panel';
-
-  const button = strong
-    ? 'btn-buy'
-    : 'border border-line2 text-ink hover:bg-panel2';
-
-  return (
-    <div className={`flex min-w-0 flex-col gap-5 rounded-xl border p-6 md:p-8 ${frame}`}>
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-[19px] font-semibold text-ink">{name}</h3>
-
-        <span className="font-display text-[32px] font-extrabold tracking-[-0.03em] text-ink">{price}</span>
-      </div>
-
-      <p className="text-[15px] leading-relaxed text-sub">{note}</p>
-
-      <ul className="flex flex-col gap-2.5">
-        {items.map(item => (
-          <li key={item} className="flex items-start gap-2.5 text-[15px] text-ink">
-            <Check size={17} className="mt-0.5 flex-none text-brandtext" aria-hidden="true" />
-
-            {item}
-          </li>
-        ))}
-      </ul>
-
-      <a href={cta.href} className={`mt-auto rounded-md px-5 py-3 text-center text-[15px] font-semibold ${button}`}>
-        {cta.label}
-      </a>
-    </div>
   );
 }

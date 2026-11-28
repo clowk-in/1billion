@@ -11,7 +11,7 @@
     "lint": "eslint",
     "typecheck": "fumadocs-mdx && tsc --noEmit",
     "deploy": "pnpm build && wrangler deploy",
-    "test": "node --test worker/*.test.ts"
+    "test": "node --test worker/*.test.ts lib/*.test.ts"
   },
   "dependencies": {
     "@types/mdx": "^2.0.13",

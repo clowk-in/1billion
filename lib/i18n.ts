@@ -79,8 +79,32 @@ type Copy = {
   runtimes: { eyebrow: string; title: string; text: string; items: { name: string; how: string; text: string }[]; note: string };
   pricing: {
     title: string;
-    free: { name: string; price: string; note: string; items: string[]; cta: string };
-    pack: { name: string; price: string; note: string; items: string[]; cta: string };
+    text: string;
+    // 'en-US' or 'pt-BR', for the numbers.
+    numbers: string;
+    scenarios: string;
+    presets: Record<'start' | 'indie' | 'grow' | 'valid', string>;
+    fields: Record<'send' | 'receive' | 'validation' | 'domains', { label: string; note: (n: string, more?: string) => string }>;
+    estimate: string;
+    sums: Record<'send' | 'receive' | 'validation', string>;
+    month: string;
+    setup: string;
+    estimateNote: string;
+    freeFits: (credits: string) => string;
+    verdict: (pack: string, lasts: string, price: string) => string;
+    lasts: { forever: string; under: string; months: (n: string, one: boolean) => string; years: (n: number) => string; over: string };
+    packNames: Record<string, string>;
+    once: string;
+    credits: (n: string) => string;
+    sends: (n: string) => string;
+    validations: (n: string) => string;
+    perMillion: (price: string) => string;
+    packLasts: (lasts: string) => string;
+    packShort: string;
+    recommended: string;
+    buy: (pack: string) => string;
+    validity: { strong: string; rest: string; card: string };
+    free: { title: string; text: string; cta: string };
   };
   cta: { eyebrow: string; title: string; text: string; key: string; quickstart: string };
   footer: { about: string; product: string; docs: string; sdks: string; links: Record<string, string> };
@@ -189,20 +213,50 @@ const en: Copy = {
     note: 'The SDK guides have the details for each runtime.',
   },
   pricing: {
-    title: 'Start free. Pay only when you grow.',
-    free: {
-      name: 'Free forever',
-      price: '$0',
-      note: '100,000 credits every day, for good. They come back at midnight, and no card is needed.',
-      items: ['100 mails a day, every day', 'Your first domain, with DKIM', 'Every API, webhook and SDK', 'Each message kept for 30 days'],
-      cta: 'Start free',
+    title: 'No monthly fee. Your credits do not expire while you use them.',
+    text: 'We sell credits, not e-mails: they pay for sends, received mail, forwards, webhooks and validations. Move the controls and see the pack for your use.',
+    numbers: 'en-US',
+    scenarios: 'Scenarios',
+    presets: { start: '1 SaaS starting', indie: 'Indie hacker, 6 apps', grow: 'SaaS that grows', valid: 'Validation only' },
+    fields: {
+      send: { label: 'Sends a month', note: n => `${n} each` },
+      receive: { label: 'Received a month', note: (n, more) => `${n} each · to forward, +${more}` },
+      validation: { label: 'Validations a month', note: n => `${n} each` },
+      domains: { label: 'Domains', note: n => `${n} free, with receiving` },
     },
-    pack: {
-      name: '1 billion credits',
-      price: 'R$ 59.99',
-      note: 'One payment, in Brazilian reais. For the apps that send more than 100 mails a day.',
-      items: ['Paid once, no monthly fee', 'The credits never expire', '5 mails a second', 'Buy as many packs as you need'],
-      cta: 'Buy credits',
+    estimate: 'Estimate',
+    sums: { send: 'Sends', receive: 'Received', validation: 'Validations' },
+    month: 'Credits a month',
+    setup: 'Setup, one time',
+    estimateNote: 'It is an estimate. Spam, a refusal and a drop cost nothing.',
+    freeFits: credits => `Free is enough: this use fits the ${credits} credits of each day.`,
+    verdict: (pack, lasts, price) => `${pack}: lasts ${lasts} at this use, for ${price}.`,
+    lasts: {
+      forever: 'with no end',
+      under: 'less than 1 month',
+      months: (n, one) => `about ${n} ${one ? 'month' : 'months'}`,
+      years: n => `about ${n} years`,
+      over: 'more than 10 years',
+    },
+    packNames: { pack_50m: '50M pack', pack_250m: '250M pack', pack_1b: '1B pack' },
+    once: 'one payment',
+    credits: n => `${n} credits`,
+    sends: n => `up to ${n} sends, or`,
+    validations: n => `up to ${n} validations`,
+    perMillion: price => `${price} per million credits`,
+    packLasts: lasts => `Lasts ${lasts} at this use`,
+    packShort: 'Does not pay the setup of this use',
+    recommended: 'Recommended',
+    buy: pack => `Buy the ${pack}`,
+    validity: {
+      strong: 'The credits are good for 12 months after your last purchase.',
+      rest: 'Each purchase renews the date of the whole balance.',
+      card: 'One payment by card, in Brazilian reais. No monthly fee.',
+    },
+    free: {
+      title: 'Free forever',
+      text: '100,000 credits every day and 3 domains with receiving. They come back at midnight, and no card is needed.',
+      cta: 'Start free',
     },
   },
   cta: {
@@ -400,20 +454,50 @@ const pt: Copy = {
     note: 'Os guias dos SDKs têm os detalhes de cada runtime.',
   },
   pricing: {
-    title: 'Comece grátis. Pague só quando crescer.',
-    free: {
-      name: 'Grátis para sempre',
-      price: 'R$ 0',
-      note: '100.000 créditos todo dia, para sempre. Eles voltam à meia-noite, e não precisa de cartão.',
-      items: ['100 e-mails por dia, todo dia', 'Seu primeiro domínio, com DKIM', 'Toda a API, webhooks e SDKs', 'Cada mensagem guardada por 30 dias'],
-      cta: 'Comece grátis',
+    title: 'Sem mensalidade. Seus créditos não vencem enquanto você usa.',
+    text: 'Vendemos créditos, não e-mails: eles pagam envio, recebimento, encaminhamento, webhook e validação. Mexa nos controles e veja o pacote do seu uso.',
+    numbers: 'pt-BR',
+    scenarios: 'Cenários',
+    presets: { start: '1 SaaS começando', indie: 'Indie hacker, 6 apps', grow: 'SaaS em crescimento', valid: 'Só validação' },
+    fields: {
+      send: { label: 'Envios por mês', note: n => `${n} cada` },
+      receive: { label: 'Recebidos por mês', note: (n, more) => `${n} cada · encaminhar, +${more}` },
+      validation: { label: 'Validações por mês', note: n => `${n} cada` },
+      domains: { label: 'Domínios', note: n => `${n} grátis, com recebimento` },
     },
-    pack: {
-      name: '1 bilhão de créditos',
-      price: 'R$ 59,99',
-      note: 'Pagamento único. Para os apps que enviam mais de 100 e-mails por dia.',
-      items: ['Pago uma vez, sem mensalidade', 'Os créditos não vencem', '5 e-mails por segundo', 'Compre quantos pacotes precisar'],
-      cta: 'Comprar créditos',
+    estimate: 'Estimativa',
+    sums: { send: 'Envios', receive: 'Recebidos', validation: 'Validações' },
+    month: 'Créditos por mês',
+    setup: 'Configuração, uma vez',
+    estimateNote: 'É uma estimativa. Spam, recusa e descarte não custam.',
+    freeFits: credits => `O Free basta: este uso cabe nos ${credits} créditos do dia.`,
+    verdict: (pack, lasts, price) => `${pack}: dura ${lasts} neste uso, por ${price}.`,
+    lasts: {
+      forever: 'sem fim',
+      under: 'menos de 1 mês',
+      months: (n, one) => `cerca de ${n} ${one ? 'mês' : 'meses'}`,
+      years: n => `cerca de ${n} anos`,
+      over: 'mais de 10 anos',
+    },
+    packNames: {},
+    once: 'pagamento único',
+    credits: n => `${n} créditos`,
+    sends: n => `até ${n} envios, ou`,
+    validations: n => `até ${n} validações`,
+    perMillion: price => `${price} por milhão de créditos`,
+    packLasts: lasts => `Dura ${lasts} neste uso`,
+    packShort: 'Não paga a configuração deste uso',
+    recommended: 'Indicado',
+    buy: pack => `Comprar ${pack}`,
+    validity: {
+      strong: 'Os créditos valem 12 meses depois da sua última compra.',
+      rest: 'Cada compra renova o prazo de todo o saldo.',
+      card: 'Pagamento único no cartão. Sem mensalidade.',
+    },
+    free: {
+      title: 'Grátis para sempre',
+      text: '100.000 créditos todo dia e 3 domínios com recebimento. Eles voltam à meia-noite, e não precisa de cartão.',
+      cta: 'Comece grátis',
     },
   },
   cta: {

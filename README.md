@@ -29,7 +29,7 @@ message for 30 days, so you can see what happened to it.
 - **Checks before the send.** A bad, disposable or role address gets `422` and costs nothing.
 - **Follow every mail.** From `accepted` to `sent` or `bounced`, in the console, with one call, or by a signed webhook.
 - **Safe retries.** The same `Idempotency-Key` in 30 days never sends a mail twice.
-- **Free forever.** 100,000 credits every day. Then 1 billion credits for R$ 59.99, paid once, that never expire.
+- **Free forever.** 100,000 credits every day and 3 domains. Then credit packs from R$ 49, paid once, with no monthly fee.
 
 ## Send a mail
 
