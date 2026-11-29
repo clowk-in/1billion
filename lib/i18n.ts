@@ -324,11 +324,15 @@ const en: Copy = {
     sections: [
       {
         title: 'The service',
-        text: '1billion sends transactional e-mail for the apps of your workspace: login codes, receipts, password resets, alerts, and other mail that a person expects. The console and the API are at app.1billion.clowk.in and api.1billion.clowk.in.',
+        text: '1billion sends transactional e-mail for the apps of your workspace: login codes, receipts, password resets, alerts, and other mail that a person expects. It also receives mail on your domains and forwards it to a mailbox or to your webhook. The console and the API are at app.1billion.clowk.in and api.1billion.clowk.in.',
+      },
+      {
+        title: 'Credits',
+        text: 'Each send, received mail, forward, webhook and validation costs credits, at the prices on the landing page. Each workspace gets 100,000 credits a day for free. A pack is one payment by card, with no subscription. The whole balance of a pack is good for 12 months after your last purchase, and each purchase renews it.',
       },
       {
         title: 'Acceptable use',
-        text: 'Send only mail that the recipient asked for or expects. No spam, no bought or rented lists, no phishing, no malware. The servers and their IP addresses are shared, so the sends of a workspace pause when its reputation falls, and a person reviews it. A workspace that breaks these rules is closed.',
+        text: 'Send only mail that the recipient asked for or expects. No spam, no bought or rented lists, no phishing, no malware, and no forward of mail that you do not have the right to get. The IP addresses are shared, so the sends of a workspace pause when its reputation falls, or when we get a report of abuse, and a person reviews it. A workspace that breaks these rules is closed.',
       },
       {
         title: 'Your data',
@@ -568,11 +572,15 @@ const pt: Copy = {
     sections: [
       {
         title: 'O serviço',
-        text: 'O 1billion envia e-mail transacional para os apps do seu workspace: códigos de login, recibos, redefinição de senha, alertas e outros e-mails que a pessoa espera. O console e a API ficam em app.1billion.clowk.in e api.1billion.clowk.in.',
+        text: 'O 1billion envia e-mail transacional para os apps do seu workspace: códigos de login, recibos, redefinição de senha, alertas e outros e-mails que a pessoa espera. Ele também recebe e-mail nos seus domínios e encaminha para uma caixa ou para o seu webhook. O console e a API ficam em app.1billion.clowk.in e api.1billion.clowk.in.',
+      },
+      {
+        title: 'Créditos',
+        text: 'Cada envio, e-mail recebido, encaminhamento, webhook e validação custa créditos, pelos preços da landing page. Cada workspace ganha 100.000 créditos por dia, de graça. Um pacote é um pagamento único no cartão, sem assinatura. Todo o saldo de um pacote vale 12 meses depois da sua última compra, e cada compra renova esse prazo.',
       },
       {
         title: 'Uso aceitável',
-        text: 'Envie só e-mails que o destinatário pediu ou espera. Sem spam, sem listas compradas ou alugadas, sem phishing, sem malware. Os servidores e os seus IPs são compartilhados, então os envios de um workspace pausam quando a reputação dele cai, e uma pessoa revisa o caso. Um workspace que quebra essas regras é fechado.',
+        text: 'Envie só e-mails que o destinatário pediu ou espera. Sem spam, sem listas compradas ou alugadas, sem phishing, sem malware, e sem encaminhar e-mail que você não tem direito de receber. Os IPs são compartilhados, então os envios de um workspace pausam quando a reputação dele cai ou quando recebemos uma denúncia de abuso, e uma pessoa revisa o caso. Um workspace que quebra essas regras é fechado.',
       },
       {
         title: 'Seus dados',
