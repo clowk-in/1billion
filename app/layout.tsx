@@ -10,7 +10,7 @@ import './globals.css';
 const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono-face', display: 'swap' });
 
-const title = '1billion: transactional e-mail on its own servers';
+const title = '1billion: transactional e-mail for your app, with no monthly fee';
 
 export const metadata: Metadata = {
   title: {

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <b>Transactional e-mail on its own sending servers.</b><br>
+  <b>Transactional e-mail for your app, with no monthly fee.</b><br>
   Free forever: 100,000 credits every day, enough for 100 mails.
 </p>
 
@@ -21,11 +21,11 @@
 </p>
 
 1billion sends the mail that a person waits for: login codes, magic links, password resets, receipts and
-alerts. We run the mail servers (the MTA) ourselves, sign each domain with its own DKIM key, and keep every
+alerts. We sign each domain with its own DKIM key, and keep every
 message for 30 days, so you can see what happened to it.
 
 - **One API call.** `POST /send`, or one line in Rails. Answer `202` at once, one message for each recipient.
-- **Our own MTA.** No relay of another provider. Each domain signs with its own DKIM key, stored encrypted.
+- **Your domain.** Each domain signs with its own DKIM key, stored encrypted.
 - **Checks before the send.** A bad, disposable or role address gets `422` and costs nothing.
 - **Follow every mail.** From `accepted` to `sent` or `bounced`, in the console, with one call, or by a signed webhook.
 - **Safe retries.** The same `Idempotency-Key` in 30 days never sends a mail twice.

@@ -110,9 +110,9 @@ type Copy = {
 
 const en: Copy = {
   meta: {
-    title: '1billion: transactional e-mail on its own servers',
+    title: '1billion: transactional e-mail for your app, with no monthly fee',
     description:
-      'Transactional e-mail on our own servers. Send login codes and receipts with one API call, and follow each mail to delivery. Free forever: 100 mails a day.',
+      'Transactional e-mail for your app. Send login codes and receipts with one API call, receive and forward mail, and pay with credits. Free forever: 100 mails a day.',
   },
   nav: {
     docs: 'Docs',
@@ -264,7 +264,7 @@ const en: Copy = {
     quickstart: 'Read the quickstart',
   },
   footer: {
-    about: 'Transactional e-mail on its own sending servers. A Clowk product.',
+    about: 'Transactional e-mail for your app, paid with credits. A Clowk product.',
     product: 'Product',
     docs: 'Docs',
     sdks: 'SDKs',
@@ -287,7 +287,7 @@ const en: Copy = {
     eyebrow: 'The 1billion blog',
     title: 'Blog',
     headline: 'Notes from the people who run the mail servers',
-    description: 'Transactional e-mail, deliverability, and how we run our own mail servers, from the team behind 1billion.',
+    description: 'Transactional e-mail, deliverability, and how mail works, from the team behind 1billion.',
     read: 'Read the post',
     back: 'All posts',
     by: 'by',
@@ -353,9 +353,9 @@ const en: Copy = {
 
 const pt: Copy = {
   meta: {
-    title: '1billion: e-mail transacional em servidores próprios',
+    title: '1billion: e-mail transacional para o seu app, sem mensalidade',
     description:
-      'E-mail transacional em servidores próprios. Envie códigos de login e recibos com uma chamada de API e acompanhe cada envio. Grátis para sempre: 100 por dia.',
+      'E-mail transacional para o seu app. Envie códigos de login e recibos com uma chamada de API, receba e encaminhe e-mails, e pague com créditos. Grátis: 100 por dia.',
   },
   nav: {
     docs: 'Docs',
@@ -507,7 +507,7 @@ const pt: Copy = {
     quickstart: 'Ver o guia rápido',
   },
   footer: {
-    about: 'E-mail transacional em servidores de envio próprios. Um produto Clowk.',
+    about: 'E-mail transacional para o seu app, pago com créditos. Um produto Clowk.',
     product: 'Produto',
     docs: 'Docs',
     sdks: 'SDKs',
@@ -531,7 +531,7 @@ const pt: Copy = {
     title: 'Blog',
     // A non-breaking hyphen (U+2011): the line never breaks inside e-mail.
     headline: 'Notas de quem roda os servidores de e‑mail',
-    description: 'E-mail transacional, entregabilidade, e como rodamos os nossos servidores de e-mail, pelo time do 1billion.',
+    description: 'E-mail transacional, entregabilidade, e como o e-mail funciona, pelo time do 1billion.',
     read: 'Ler o post',
     back: 'Todos os posts',
     by: 'por',

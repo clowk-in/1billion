@@ -11,7 +11,7 @@ const site = 'https://1billion.clowk.in';
 const root = 'content/docs';
 
 const summary =
-  '1billion is transactional e-mail on its own sending servers, by Clowk. One API call (POST /send) sends a login code, a receipt or a reset link; each recipient has a message you can follow from accepted to delivered, and a signed webhook tells your app.';
+  '1billion is transactional e-mail for apps, by Clowk. One API call (POST /send) sends a login code, a receipt or a reset link; each recipient has a message you can follow from accepted to delivered, and a signed webhook tells your app.';
 
 const header = [
   '# 1billion',

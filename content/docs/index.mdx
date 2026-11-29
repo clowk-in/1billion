@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: 1billion sends transactional e-mail from its own servers. One API call sends the mail, and you follow each recipient until delivery.
+description: 1billion sends the transactional e-mail of your app. One API call sends the mail, and you follow each recipient until delivery.
 ---
 
-1billion is an e-mail API for the mail that a person waits for: login codes, magic links, password resets, receipts and alerts. We run the sending servers (the MTA), sign each domain with its own DKIM key, and keep every message for 30 days, so you can see what happened to it.
+1billion is an e-mail API for the mail that a person waits for: login codes, magic links, password resets, receipts and alerts. We sign each domain with its own DKIM key, and keep every message for 30 days, so you can see what happened to it.
 
 <Cards>
   <Card title="Quickstart" href="/docs/getting-started" description="Send your first mail in five minutes." />
@@ -17,7 +17,7 @@ description: 1billion sends transactional e-mail from its own servers. One API c
 1. Your app calls `POST /send` with an API key. Every check that can refuse the mail runs now, and a bad recipient gets `422` and costs nothing.
 2. The API answers `202` at once, with one message id for each recipient.
 3. The mail waits for its slot in the queue of your workspace. High priority goes first.
-4. Our MTA signs it with the DKIM key of your domain and delivers it over SMTP.
+4. The mail is signed with the DKIM key of your domain and delivered over SMTP.
 5. Your webhook gets a signed `delivered` or `bounced` event.
 
 ## The words

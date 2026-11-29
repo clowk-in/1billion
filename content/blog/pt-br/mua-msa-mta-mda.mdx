@@ -38,7 +38,7 @@ Por que o MSA não é o MTA? A porta 25 é para servidor falar com servidor, e m
 
 ### Hoje: o MTA, atrás de uma API
 
-O 1billion roda o seu próprio MTA. Quando o seu app chama `POST /send`, o 1billion assume do passo 3 em diante, do lado de quem envia:
+O 1billion faz o papel do MTA para você. Quando o seu app chama `POST /send`, o 1billion assume do passo 3 em diante, do lado de quem envia:
 
 - Aceita o e-mail e responde `202` na hora.
 - Assina com a chave DKIM do seu domínio.

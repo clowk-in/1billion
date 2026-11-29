@@ -38,7 +38,7 @@ Why is the MSA not the MTA? Port 25 is for servers that talk to servers, and man
 
 ### Today: the MTA, behind an API
 
-1billion runs its own MTA. When your app calls `POST /send`, 1billion takes the job of steps 3 and on of the sender side:
+1billion does the job of the MTA for you. When your app calls `POST /send`, 1billion takes the job of steps 3 and on of the sender side:
 
 - It accepts the mail and answers `202` at once.
 - It signs it with the DKIM key of your domain.

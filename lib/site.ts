@@ -6,7 +6,7 @@ export const site = {
   name: '1billion',
   url: 'https://1billion.clowk.in',
   description:
-    '1billion is transactional e-mail on its own sending servers. One API call sends a login code, a receipt or a reset link, and you follow each mail from accepted to delivered.',
+    '1billion is transactional e-mail for your app. One API call sends a login code, a receipt or a reset link, and you follow each mail from accepted to delivered.',
   github: 'https://github.com/clowk-in/1billion',
   clowk: 'https://clowk.in',
   app: 'https://app.1billion.clowk.in',

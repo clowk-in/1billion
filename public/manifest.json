@@ -1,7 +1,7 @@
 {
   "name": "1billion",
   "short_name": "1billion",
-  "description": "Transactional e-mail on its own servers",
+  "description": "Transactional e-mail for your app, with no monthly fee",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0C0A14",
