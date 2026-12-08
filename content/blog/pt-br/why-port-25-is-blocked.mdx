@@ -1,0 +1,56 @@
+---
+title: "Por que a porta 25 é bloqueada"
+description: "A sua conexão SMTP dá timeout num servidor na nuvem ou em casa. A porta 25 é fechada na maioria das redes, para parar o spam. Veja por quê, e como enviar e-mail sem ela."
+date: '2026-12-08T14:00:00Z'
+author: Thadeu Esteves
+folder: concepts
+tags: [smtp, port-25, cloud, deliverability]
+cover: /blog/why-port-25-is-blocked/cover.png
+---
+
+Você sobe o seu app num servidor novo na nuvem, e o primeiro e-mail não vai. O log diz `connection timed out` em `smtp.example.com:25`. O seu código está certo. A rede fechou a porta.
+
+## Para que serve a porta 25
+
+A porta 25 é onde servidores de e-mail falam com servidores de e-mail. Um MTA abre uma conexão na porta 25 do servidor do destinatário e entrega a mensagem (veja [MUA, MSA, MTA e MDA](/pt-br/blog/mua-msa-mta-mda/)). Por anos, qualquer computador podia fazer o mesmo.
+
+## Por que as redes fecharam
+
+Spam. Um computador infectado por malware, ou um servidor barato alugado por um dia, podia conectar direto na porta 25 do Gmail e enviar milhões de e-mails. Nada impedia, e o spam vinha de milhões de IPs que ninguém conseguia bloquear um por um.
+
+Então as redes fecharam a porta para máquinas que não são servidores de e-mail:
+
+- **Provedores de internet residencial** bloqueiam a porta 25 de saída dos clientes. Um computador de casa não tem motivo para ser um MTA.
+- **Provedores de nuvem** bloqueiam ou limitam a porta em servidores novos. O Google Cloud bloqueia a porta 25 de saída. A AWS e a Azure limitam ou bloqueiam por padrão, e algumas contas podem pedir para abrir depois de uma análise.
+- **Provedores de caixa de entrada** não confiam num IP novo sem histórico, mesmo com a porta aberta. Um e-mail desse IP muitas vezes vai para o spam, ou o servidor recusa.
+
+## As portas que ficam abertas
+
+O e-mail tem outras portas, feitas para envio, não para transferência entre servidores:
+
+| Porta | Uso |
+|---|---|
+| 25 | Servidor para servidor (MTA para MTA). Muitas vezes bloqueada para máquinas comuns. |
+| 587 | Envio por um app ou uma pessoa, com login e STARTTLS. |
+| 465 | Envio com TLS desde o primeiro byte. |
+
+E existe o HTTPS na porta 443, que toda rede mantém aberta porque a web precisa dela.
+
+## Como o 1billion evita o problema
+
+O seu app não fala SMTP com o mundo. Ele chama a API do 1billion por HTTPS:
+
+```bash
+curl https://api.1billion.clowk.in/send \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "from": "Acme <hi@acme.com>", "to": "jane@example.com", "subject": "Oi", "body": { "text": "Olá" } }'
+```
+
+O MTA do 1billion faz a parte da porta 25: encontra o MX de cada destinatário, assina o e-mail com a chave DKIM do seu domínio e tenta de novo quando um servidor diz "tente depois". O seu servidor precisa só de HTTPS de saída, então o mesmo código funciona num notebook, num servidor na nuvem, na AWS Lambda ou num container.
+
+Para apps que só conhecem "host SMTP, porta, usuário, senha", estamos preparando o MSA do 1billion. Vamos avisar aqui quando estiver no ar.
+
+## Comece agora
+
+Os primeiros 100 e-mails de cada dia são grátis, todo dia: cada workspace recebe 100.000 créditos à meia-noite, sem cartão. [Entre no console](https://app.1billion.clowk.in), adicione o seu domínio e envie o seu primeiro e-mail em poucos minutos com o [quickstart](/docs/getting-started).

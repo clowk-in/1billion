@@ -1,0 +1,74 @@
+---
+title: "Use reply_to, not noreply"
+description: "A noreply sender tells your customer that you do not listen. With reply_to, the answer goes to a real inbox, and your mail looks better to the mailbox providers."
+date: '2026-12-08T12:00:00Z'
+author: Thadeu Esteves
+folder: guides
+tags: [reply-to, deliverability, support]
+cover: /blog/reply-to-not-noreply/cover.png
+---
+
+Many apps send from `noreply@acme.com`. The idea is simple: nobody reads that inbox, so the app tells people not to write to it. But people reply anyway. They reply to ask about an order, to say that a code did not work, or to ask for help. Their answer goes nowhere, or comes back as a bounce.
+
+## What noreply costs you
+
+- **Lost customers.** A reply is a person who wants to talk to you. A noreply address throws that person away.
+- **Worse trust.** A mail that you can not answer looks less like a mail from a real company.
+- **Worse engagement.** Replies are a good signal to mailbox providers. A sender that never gets a reply loses that signal.
+
+## The fix: a sender and a reply address
+
+Send from an address on your domain, and put a real inbox in `reply_to`. The customer sees your name, and a reply goes to your team:
+
+```bash
+curl https://api.1billion.clowk.in/send \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "Acme <hi@acme.com>",
+    "reply_to": "help@acme.com",
+    "to": "jane@example.com",
+    "subject": "Your receipt",
+    "body": { "text": "Thanks for your order." }
+  }'
+```
+
+The SDKs take the same field:
+
+```ts
+await mail.emails.send({
+  from: "Acme <hi@acme.com>",
+  replyTo: "help@acme.com",
+  to: "jane@example.com",
+  subject: "Your receipt",
+  text: "Thanks for your order.",
+})
+```
+
+```ruby
+OneBillion::Emails.send(
+  from: "Acme <hi@acme.com>",
+  reply_to: "help@acme.com",
+  to: "jane@example.com",
+  subject: "Your receipt",
+  text: "Thanks for your order."
+)
+```
+
+With Action Mailer, use `default reply_to: "help@acme.com"` in your mailer, as with any other delivery method.
+
+## Where should the replies go?
+
+- **A help desk** (`help@`, `support@`) for receipts, orders and account mail.
+- **The person who sent it** for a mail on behalf of a user, for example an invite from a team member. Put the address of that user in `reply_to`, and keep `from` on your domain.
+- **Your app** when you want to read the replies with code. With [receiving](/docs/guides/receiving), 1billion can send the replies to a webhook of your app, or forward them to an inbox.
+
+Keep `from` on a verified domain of your app: SPF, DKIM and DMARC check that domain, not the reply address. See [SPF, DKIM and DMARC](/blog/spf-dkim-dmarc/).
+
+## One more reason
+
+1billion refuses role addresses such as `noreply@` as **recipients** by default, because nobody reads them (see [Role addresses](/blog/role-addresses/)). The same is true when you send from one: an address that nobody reads is a dead end on both sides.
+
+## Start now
+
+The first 100 mails of each day are free, every day: each workspace gets 100,000 credits at midnight, with no card. [Log in to the console](https://app.1billion.clowk.in), add your domain, and send your first mail in a few minutes with the [quickstart](/docs/getting-started).

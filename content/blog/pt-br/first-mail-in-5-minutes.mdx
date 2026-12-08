@@ -1,0 +1,101 @@
+---
+title: "Seu primeiro e-mail em 5 minutos"
+description: "Do zero a um e-mail na caixa de entrada: entre, adicione o seu domínio, crie uma API key e chame o POST /send com cURL, Rails, Node.js ou Go."
+date: '2026-12-08T13:00:00Z'
+author: Thadeu Esteves
+folder: guides
+tags: [quickstart, api, sdks]
+cover: /blog/first-mail-in-5-minutes/cover.png
+---
+
+Este guia leva você de nenhuma conta a um e-mail na caixa de entrada. Você precisa de um domínio e de acesso ao DNS dele. O resto leva poucos minutos e não custa nada: cada workspace tem 100 e-mails grátis por dia.
+
+## 1. Entre
+
+Abra o [console](https://app.1billion.clowk.in) e entre. Um workspace novo recebe os créditos do primeiro dia na hora.
+
+## 2. Adicione o seu domínio
+
+Abra o seu app no console e adicione o domínio de onde você envia, por exemplo `acme.com`. O console mostra três registros:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| TXT | `1billion._domainkey.acme.com` | a chave pública DKIM do domínio |
+| CNAME | `1billion.acme.com` | o nosso return path, que tem o SPF e o MX |
+| TXT | `_dmarc.acme.com` | uma política DMARC (recomendada, não obrigatória) |
+
+Adicione os registros no seu provedor de DNS. O console confere por você, e o domínio pode enviar quando DKIM, SPF e MX passam. O DNS é o passo lento: a maioria dos provedores publica um registro em poucos minutos. Dica: envie de um subdomínio, como `mail.acme.com`, para separar a reputação do seu app do e-mail do seu time ([por quê](/pt-br/blog/use-a-subdomain/)).
+
+## 3. Crie uma API key
+
+No app, crie uma API key e guarde em `ONEBILLION_API_KEY`. Os SDKs leem dali. Use só num servidor: uma API key nunca pode chegar a um navegador.
+
+## 4. Envie
+
+Com cURL:
+
+```bash
+curl https://api.1billion.clowk.in/send \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "Acme <hi@acme.com>",
+    "to": "voce@example.com",
+    "subject": "Olá do 1billion",
+    "body": { "text": "Funciona." }
+  }'
+```
+
+Com Rails, adicione `gem "1billion"` e uma linha em `config/environments/production.rb`. Os seus mailers não mudam:
+
+```ruby
+config.action_mailer.delivery_method = :onebillion
+```
+
+Com Node.js:
+
+```ts
+import { OneBillion } from "@clowk/1billion"
+
+const mail = new OneBillion()
+
+await mail.emails.send({
+  from: "Acme <hi@acme.com>",
+  to: "voce@example.com",
+  subject: "Olá do 1billion",
+  text: "Funciona.",
+})
+```
+
+Com Go:
+
+```go
+client := onebillion.New("")
+
+_, err := client.Emails.Send(ctx, onebillion.Mail{
+	From:    "Acme <hi@acme.com>",
+	To:      []string{"voce@example.com"},
+	Subject: "Olá do 1billion",
+	Text:    "Funciona.",
+})
+```
+
+A resposta é `202`, com o id de cada mensagem:
+
+```json
+{ "messages": [{ "id": "9f2c…", "to": "voce@example.com", "status": "accepted" }] }
+```
+
+## 5. Acompanhe o e-mail
+
+Abra a mensagem no console, chame [`GET /messages/{id}`](/docs/api/messages), ou adicione um [webhook](/pt-br/blog/delivery-webhooks/) para receber um evento quando ele for entregue.
+
+## O que ler depois
+
+- [Idempotência](/pt-br/blog/idempotency/), para uma nova tentativa nunca enviar um e-mail duas vezes.
+- [Como tratar um 429](/pt-br/blog/handle-429/), para o dia em que os créditos acabam.
+- [Use reply_to, não noreply](/pt-br/blog/reply-to-not-noreply/).
+
+## Comece agora
+
+Os primeiros 100 e-mails de cada dia são grátis, todo dia: cada workspace recebe 100.000 créditos à meia-noite, sem cartão. [Entre no console](https://app.1billion.clowk.in), adicione o seu domínio e envie o seu primeiro e-mail em poucos minutos com o [quickstart](/docs/getting-started).

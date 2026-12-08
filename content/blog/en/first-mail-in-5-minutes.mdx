@@ -1,0 +1,101 @@
+---
+title: "Your first mail in 5 minutes"
+description: "From zero to a mail in the inbox: sign in, add your domain, make an API key, and call POST /send with cURL, Rails, Node.js or Go."
+date: '2026-12-08T13:00:00Z'
+author: Thadeu Esteves
+folder: guides
+tags: [quickstart, api, sdks]
+cover: /blog/first-mail-in-5-minutes/cover.png
+---
+
+This guide takes you from no account to a mail in an inbox. You need a domain and access to its DNS. The rest takes a few minutes, and it costs nothing: each workspace gets 100 free mails a day.
+
+## 1. Sign in
+
+Open the [console](https://app.1billion.clowk.in) and sign in. A new workspace gets the credits of its first day at once.
+
+## 2. Add your domain
+
+Open your app in the console and add the domain you send from, for example `acme.com`. The console shows three records:
+
+| Type | Name | Value |
+|---|---|---|
+| TXT | `1billion._domainkey.acme.com` | the DKIM public key of the domain |
+| CNAME | `1billion.acme.com` | our return path, which holds the SPF and the MX |
+| TXT | `_dmarc.acme.com` | a DMARC policy (recommended, not required) |
+
+Add them at your DNS provider. The console checks them for you, and the domain can send when DKIM, SPF and MX pass. DNS is the slow step: most providers publish a record in a few minutes. Tip: send from a subdomain, such as `mail.acme.com`, to keep the reputation of your app apart from your team mail ([why](/blog/use-a-subdomain/)).
+
+## 3. Make an API key
+
+In the app, make an API key and keep it in `ONEBILLION_API_KEY`. The SDKs read it from there. Use it only on a server: an API key must never reach a browser.
+
+## 4. Send
+
+With cURL:
+
+```bash
+curl https://api.1billion.clowk.in/send \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "Acme <hi@acme.com>",
+    "to": "you@example.com",
+    "subject": "Hello from 1billion",
+    "body": { "text": "It works." }
+  }'
+```
+
+With Rails, add `gem "1billion"` and one line in `config/environments/production.rb`. Your mailers do not change:
+
+```ruby
+config.action_mailer.delivery_method = :onebillion
+```
+
+With Node.js:
+
+```ts
+import { OneBillion } from "@clowk/1billion"
+
+const mail = new OneBillion()
+
+await mail.emails.send({
+  from: "Acme <hi@acme.com>",
+  to: "you@example.com",
+  subject: "Hello from 1billion",
+  text: "It works.",
+})
+```
+
+With Go:
+
+```go
+client := onebillion.New("")
+
+_, err := client.Emails.Send(ctx, onebillion.Mail{
+	From:    "Acme <hi@acme.com>",
+	To:      []string{"you@example.com"},
+	Subject: "Hello from 1billion",
+	Text:    "It works.",
+})
+```
+
+The answer is `202`, with the id of each message:
+
+```json
+{ "messages": [{ "id": "9f2c…", "to": "you@example.com", "status": "accepted" }] }
+```
+
+## 5. Follow the mail
+
+Open the message in the console, call [`GET /messages/{id}`](/docs/api/messages), or add a [webhook](/blog/delivery-webhooks/) to get an event when it is delivered.
+
+## What to read next
+
+- [Idempotency](/blog/idempotency/), so that a retry never sends a mail twice.
+- [How to handle a 429](/blog/handle-429/), for the day your credits end.
+- [Use reply_to, not noreply](/blog/reply-to-not-noreply/).
+
+## Start now
+
+The first 100 mails of each day are free, every day: each workspace gets 100,000 credits at midnight, with no card. [Log in to the console](https://app.1billion.clowk.in), add your domain, and send your first mail in a few minutes with the [quickstart](/docs/getting-started).

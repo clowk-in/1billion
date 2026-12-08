@@ -1,0 +1,74 @@
+---
+title: "Use reply_to, não noreply"
+description: "Um remetente noreply diz ao seu cliente que você não escuta. Com reply_to, a resposta vai para uma caixa real, e o seu e-mail fica melhor para os provedores."
+date: '2026-12-08T12:00:00Z'
+author: Thadeu Esteves
+folder: guides
+tags: [reply-to, deliverability, support]
+cover: /blog/reply-to-not-noreply/cover.png
+---
+
+Muitos apps enviam de `noreply@acme.com`. A ideia é simples: ninguém lê essa caixa, então o app pede que ninguém escreva para ela. Mas as pessoas respondem mesmo assim. Respondem para perguntar de um pedido, para dizer que um código não funcionou, ou para pedir ajuda. A resposta vai para lugar nenhum, ou volta como bounce.
+
+## O que o noreply custa
+
+- **Clientes perdidos.** Uma resposta é uma pessoa que quer falar com você. Um endereço noreply joga essa pessoa fora.
+- **Menos confiança.** Um e-mail que não dá para responder parece menos o e-mail de uma empresa real.
+- **Menos engajamento.** Respostas são um bom sinal para os provedores. Um remetente que nunca recebe resposta perde esse sinal.
+
+## A solução: um remetente e um endereço de resposta
+
+Envie de um endereço do seu domínio e coloque uma caixa real em `reply_to`. O cliente vê o seu nome, e a resposta vai para o seu time:
+
+```bash
+curl https://api.1billion.clowk.in/send \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "Acme <hi@acme.com>",
+    "reply_to": "help@acme.com",
+    "to": "jane@example.com",
+    "subject": "Seu recibo",
+    "body": { "text": "Obrigado pelo seu pedido." }
+  }'
+```
+
+Os SDKs aceitam o mesmo campo:
+
+```ts
+await mail.emails.send({
+  from: "Acme <hi@acme.com>",
+  replyTo: "help@acme.com",
+  to: "jane@example.com",
+  subject: "Seu recibo",
+  text: "Obrigado pelo seu pedido.",
+})
+```
+
+```ruby
+OneBillion::Emails.send(
+  from: "Acme <hi@acme.com>",
+  reply_to: "help@acme.com",
+  to: "jane@example.com",
+  subject: "Seu recibo",
+  text: "Obrigado pelo seu pedido."
+)
+```
+
+Com Action Mailer, use `default reply_to: "help@acme.com"` no seu mailer, como em qualquer outro delivery method.
+
+## Para onde as respostas devem ir?
+
+- **Um help desk** (`help@`, `support@`) para recibos, pedidos e e-mails de conta.
+- **A pessoa que enviou** num e-mail em nome de um usuário, por exemplo um convite de alguém do time. Coloque o endereço desse usuário em `reply_to` e mantenha o `from` no seu domínio.
+- **O seu app** quando você quer ler as respostas com código. Com o [recebimento](/docs/guides/receiving), o 1billion pode enviar as respostas para um webhook do seu app, ou encaminhar para uma caixa.
+
+Mantenha o `from` num domínio verificado do seu app: SPF, DKIM e DMARC checam esse domínio, não o endereço de resposta. Veja [SPF, DKIM e DMARC](/pt-br/blog/spf-dkim-dmarc/).
+
+## Mais um motivo
+
+O 1billion recusa por padrão endereços de função como `noreply@` como **destinatários**, porque ninguém lê essas caixas (veja [Endereços de função](/pt-br/blog/role-addresses/)). O mesmo vale quando você envia de um: um endereço que ninguém lê é um beco sem saída dos dois lados.
+
+## Comece agora
+
+Os primeiros 100 e-mails de cada dia são grátis, todo dia: cada workspace recebe 100.000 créditos à meia-noite, sem cartão. [Entre no console](https://app.1billion.clowk.in), adicione o seu domínio e envie o seu primeiro e-mail em poucos minutos com o [quickstart](/docs/getting-started).

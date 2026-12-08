@@ -1,0 +1,80 @@
+---
+title: "Como tratar um 429"
+description: "Um 429 do 1billion quer dizer que não há créditos para esses destinatários hoje. Nada foi enviado. Leia retry_after e buy_url, e não tente de novo em loop."
+date: '2026-12-08T15:00:00Z'
+author: Thadeu Esteves
+folder: guides
+tags: [errors, credits, retries, sdks]
+cover: /blog/handle-429/cover.png
+---
+
+Em muitas APIs, `429` quer dizer "requisições demais, vá mais devagar". No 1billion quer dizer uma coisa só: **o workspace não tem os créditos para esses destinatários agora**. Nada foi enviado, e nada foi cobrado.
+
+O ritmo nunca dá `429`. A API responde na hora, e cada e-mail espera a sua vez: uma requisição grande só demora mais para sair.
+
+## Quando ele vem
+
+Um e-mail para um destinatário custa 1.000 créditos. Um envio com menos de 1.000 créditos para cada destinatário recebe `429`. Cada workspace tem o saldo de volta a 100.000 créditos às 00:00 no seu fuso horário (Brasília por padrão): 100 e-mails por dia, grátis.
+
+## O corpo
+
+```json
+{
+  "error": "not enough credits for 2 recipients: the credits of the day come back at 00:00 in America/Sao_Paulo, or buy a pack",
+  "retry_after": 41000,
+  "buy_url": "https://app.1billion.clowk.in/usage/packs"
+}
+```
+
+- `retry_after`: os segundos até os créditos do dia seguinte. O cabeçalho `Retry-After` tem o mesmo valor.
+- `buy_url`: a página onde você compra um pacote de créditos.
+
+## Não tente de novo em loop
+
+Um `429` dá a mesma resposta até os créditos voltarem. Só um `503` e um erro de rede valem uma nova tentativa, e os SDKs já tentam esses 3 vezes. Então um `429` não é caso de retry: é uma decisão.
+
+## Trate no seu código
+
+```ts
+try {
+  await mail.send(message)
+} catch (error) {
+  if (!(error instanceof OneBillionError)) throw error
+
+  if (error.noCredits) {
+    await queue.add("send", message, { delay: error.body.retry_after * 1000 })
+  }
+}
+```
+
+```ruby
+begin
+  OneBillion::Emails.send(mail)
+rescue OneBillion::NoCredits => error
+  SendMailJob.set(wait: error.body["retry_after"].seconds).perform_later(mail)
+end
+```
+
+```go
+_, err := client.Emails.Send(ctx, mail)
+
+if onebillion.NoCredits(err) {
+	// os créditos voltam às 00:00 no fuso horário do workspace
+}
+```
+
+Se você adiar o job, mantenha o mesmo `Idempotency-Key`, para o e-mail ir uma vez só ([por quê](/pt-br/blog/idempotency/)).
+
+## O que fazer, por tipo de e-mail
+
+- **Um e-mail que uma pessoa espera** (um código de login, uma troca de senha): um atraso de horas não serve. Avise a pessoa que o e-mail não pôde sair agora, e alerte o seu time.
+- **Um e-mail que pode esperar** (um resumo, um lembrete): coloque de volta na fila com `retry_after`.
+- **Todo dia**: se você recebe `429` com frequência, o seu volume passou dos 100 grátis por dia. Um [pacote de créditos](/docs/guides/credits) é um pagamento único, sem mensalidade, e os créditos valem por 12 meses depois da sua última compra. A [calculadora](/pt-br/#pricing) mostra o pacote para o seu uso.
+
+## Veja antes de acontecer
+
+A página Créditos do console mostra cada linha dos últimos 30 dias. Olhe antes de um envio grande, para uma campanha não parar no meio.
+
+## Comece agora
+
+Os primeiros 100 e-mails de cada dia são grátis, todo dia: cada workspace recebe 100.000 créditos à meia-noite, sem cartão. [Entre no console](https://app.1billion.clowk.in), adicione o seu domínio e envie o seu primeiro e-mail em poucos minutos com o [quickstart](/docs/getting-started).

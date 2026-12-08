@@ -1,0 +1,56 @@
+---
+title: "Why port 25 is blocked"
+description: "Your SMTP connection times out on a cloud server or at home. Port 25 is closed on most networks, to stop spam. Here is why, and how to send mail without it."
+date: '2026-12-08T14:00:00Z'
+author: Thadeu Esteves
+folder: concepts
+tags: [smtp, port-25, cloud, deliverability]
+cover: /blog/why-port-25-is-blocked/cover.png
+---
+
+You deploy your app to a new cloud server, and the first mail does not go. The log says `connection timed out` on `smtp.example.com:25`. Your code is fine. The network closed the port.
+
+## What port 25 is for
+
+Port 25 is where mail servers talk to mail servers. An MTA opens a connection to port 25 of the server of the recipient and hands over the message (see [MUA, MSA, MTA and MDA](/blog/mua-msa-mta-mda/)). For years, any computer could do the same.
+
+## Why the networks closed it
+
+Spam. A computer infected with malware, or a cheap server that somebody rented for a day, could connect straight to port 25 of Gmail and send millions of mails. Nothing stopped it, and the spam came from millions of IP addresses that nobody could block one by one.
+
+So the networks closed the door for machines that are not mail servers:
+
+- **Home internet providers** block outbound port 25 for their customers. A home computer has no reason to be an MTA.
+- **Cloud providers** block or limit it on new servers. Google Cloud blocks outbound port 25. AWS and Azure limit it or block it by default, and some accounts can ask to open it after a review.
+- **Mailbox providers** do not trust a new IP with no history, even when the port is open. A mail from that IP often goes to spam, or the server refuses it.
+
+## The doors that stay open
+
+Mail has other ports, made for submission, not for transfer between servers:
+
+| Port | Use |
+|---|---|
+| 25 | Server to server (MTA to MTA). Often blocked for normal machines. |
+| 587 | Submission by an app or a person, with a login and STARTTLS. |
+| 465 | Submission with TLS from the first byte. |
+
+And there is HTTPS on port 443, which every network keeps open because the web needs it.
+
+## How 1billion avoids the problem
+
+Your app does not speak SMTP to the world. It calls the 1billion API over HTTPS:
+
+```bash
+curl https://api.1billion.clowk.in/send \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "from": "Acme <hi@acme.com>", "to": "jane@example.com", "subject": "Hi", "body": { "text": "Hello" } }'
+```
+
+The 1billion MTA does the port 25 part: it finds the MX of each recipient, signs the mail with the DKIM key of your domain, and tries again when a server says "try later". Your server needs nothing more than outbound HTTPS, so the same code works on a laptop, a cloud server, AWS Lambda or a container.
+
+For apps that only know "SMTP host, port, user, password", we are getting an MSA of 1billion ready. We will tell you here when it is live.
+
+## Start now
+
+The first 100 mails of each day are free, every day: each workspace gets 100,000 credits at midnight, with no card. [Log in to the console](https://app.1billion.clowk.in), add your domain, and send your first mail in a few minutes with the [quickstart](/docs/getting-started).
