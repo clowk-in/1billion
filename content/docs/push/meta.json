@@ -1,0 +1,4 @@
+{
+  "title": "Push notifications",
+  "pages": ["index", "setup", "backend", "api", "tauri", "swift", "kotlin", "web", "troubleshooting"]
+}

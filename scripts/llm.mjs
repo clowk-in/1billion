@@ -11,7 +11,7 @@ const site = 'https://1billion.clowk.in';
 const root = 'content/docs';
 
 const summary =
-  '1billion is transactional e-mail for apps, by Clowk. One API call (POST /send) sends a login code, a receipt or a reset link; each recipient has a message you can follow from accepted to delivered, and a signed webhook tells your app.';
+  '1billion is transactional e-mail for apps, by Clowk. One API call (POST /send) sends a login code, a receipt or a reset link; each recipient has a message you can follow from accepted to delivered, and a signed webhook tells your app. It also sends push notifications to iPhone, Android and browsers (POST /push), in closed beta.';
 
 const header = [
   '# 1billion',
@@ -21,6 +21,8 @@ const header = [
   '- Website: https://1billion.clowk.in',
   '- API: https://api.1billion.clowk.in (OpenAPI: https://api.1billion.clowk.in/openapi.yml)',
   '- SDKs (MIT): gem `1billion`, npm `@clowk/1billion`, Go module `github.com/clowk-in/1billion-go`',
+  '- Push SDKs, for the app or the page (MIT): Tauri 2 plugin `tauri-plugin-onebillion` with npm `@clowk/1billion-tauri`, Swift package `github.com/clowk-in/1billion-swift`, Kotlin `in.clowk:onebillion-push`, npm `@clowk/1billion-web`',
+  '- The API key stays on the server. A push SDK has no key: it gives a device token to your backend, and your backend calls the API.',
   '- Full docs in one file: https://1billion.clowk.in/llms-full.txt',
   '',
 ];

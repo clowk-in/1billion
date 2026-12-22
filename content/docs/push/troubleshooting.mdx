@@ -1,0 +1,72 @@
+---
+title: Push troubleshooting
+description: Why a push did not arrive, with a check for each case, and what each status and reason of 1billion, Apple and Google means.
+---
+
+Look first at the result of the push: in the console, **Push enviados**, or with [`GET /push/{id}`](/docs/push/api#read-a-push).
+
+## What you see
+
+| What you see | The cause, and what to do |
+|---|---|
+| `404` on each push route | Push is not on for your workspace. It is in closed beta. |
+| `422` with `this app has no push credential` | The app of this API key has no key. Do the [setup](/docs/push/setup). |
+| `202` with `"devices": 0` | Nobody with this `user_id` is registered in this app. Look in **Aparelhos**. Check that the send and the register use the same `user_id` and the API key of the same app. |
+| `sent`, but nothing on the phone | Look in the settings of the phone: the notifications of the app, and the focus or do not disturb mode. On Android, a person can also turn off one channel. |
+| It works from Xcode, and not in TestFlight | The old token has `sandbox: true`. The app must register again at its start, and send `sandbox` as the SDK gives it. |
+| `register()` gives `null` or `nil` | The person said no. Only the settings of the phone or of the browser change it. |
+| `register()` throws on iOS | No network, no **Push Notifications** capability, or the App ID does not have it on. |
+| `register()` throws on Android | No network, no `google-services.json`, or no Google Play services. |
+| `permission()` is `unsupported` on an iPhone, on the web | The site must be on the home screen. |
+| The tap opens the app, but `onTapped` does not run | On iOS, `start()` was called late, or another library took the notifications. In Tauri, add our plugin after `tauri-plugin-notification`. |
+
+## The reasons
+
+The field `reason` has one of our codes, or the code of Apple or Google as it came.
+
+| `reason` | Meaning | What to do |
+|---|---|---|
+| `credential_missing` | The app has no key for this platform. | Do the [setup](/docs/push/setup) of it. |
+| `credential_invalid` | The saved key does not open. | Send the file again. |
+| `credential_refused` | Apple or Google refused the key. | Check the Key ID, the Team ID and the Bundle ID, or make a new key. |
+| `device_removed` | The person signed out, or changed account on this device. | Nothing. |
+| `device_limit` | The device was over 30 pushes a minute or 500 a day. | Send less to it. |
+| `ttl_passed` | The `ttl` passed before the send. | Use a longer `ttl`. |
+| `provider_unavailable` | Apple, Google or the browser service did not answer. | Nothing: we try again until the `ttl`. |
+| `subscription_gone` | The person turned off the notifications, or cleared the browser. | Nothing: the device is removed. |
+| `bad_subscription` | The token of the browser is not good. | Register again. |
+| `request_gone` | The content of the push is not there any more. | Send it again. |
+| `push_off` | Push was turned off for the workspace. | Talk to us. |
+| `BadDeviceToken` | The token is not of this server of Apple. | Almost always a wrong `sandbox`. Register again. |
+| `DeviceTokenNotForTopic` | The token is of another app. | Check the Bundle ID in the console. |
+| `TopicDisallowed` | The key of Apple can not send to this Bundle ID. | Check that the key is of the same team, and that it is not limited to other apps. |
+| `Unregistered`, `UNREGISTERED` | The app was removed from the phone. | Nothing: the device is removed. |
+| `SENDER_ID_MISMATCH` | The token is of another Firebase project. | `google-services.json` and the service account must be of the same project. |
+| `PayloadTooLarge` | The push is too big. | Send less in `data`, for example only an id. |
+| `TooManyRequests` | Apple limited the pushes of this device. | Send less to it. |
+| `QUOTA_EXCEEDED` | Google limited the pushes of this project. | Send slower. |
+
+## Check it by hand
+
+Register a device and send, with no backend. For a web token, `jq` puts the JSON inside a text in the right way:
+
+```bash
+TOKEN='<device.token>'
+
+jq -n --arg token "$TOKEN" '{user_id: "test", platform: "ios", token: $token, sandbox: true}' |
+  curl https://api.1billion.clowk.in/push/devices \
+    -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d @-
+
+curl https://api.1billion.clowk.in/push \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"user_ids": ["test"], "title": "Hello", "sound": "default"}'
+```
+
+Then read the result with the `id` of the answer:
+
+```bash
+curl https://api.1billion.clowk.in/push/<id> -H "Authorization: Bearer $ONEBILLION_API_KEY"
+```

@@ -1,0 +1,216 @@
+---
+title: Push Tauri SDK
+description: The Tauri 2 plugin of 1billion for push on iOS and Android, from the install and the Xcode and Gradle setup to the permission, the token and the taps.
+---
+
+One plugin for iOS and Android. It has two parts with the same version: a Rust crate and a package for the page. It has the [Swift](/docs/push/swift) and the [Kotlin](/docs/push/kotlin) SDK in it, so do not install them too.
+
+| System | Push |
+|---|---|
+| iOS 14 or newer | yes |
+| Android 7 or newer, with Google Play services | yes |
+| macOS, Windows, Linux | no. `permission()` gives `unsupported`, so one page works on all |
+
+It is tested with Tauri 2.13 on iOS 27 and Android 16. First do the [setup](/docs/push/setup) of the keys.
+
+## Install
+
+<Steps>
+<Step>
+
+### The Rust side
+
+In `src-tauri/Cargo.toml`:
+
+```toml
+[dependencies]
+tauri-plugin-onebillion = { git = "https://github.com/clowk-in/1billion-tauri", tag = "v0.1.0" }
+```
+
+It is on crates.io too: `tauri-plugin-onebillion = "0.1.0"`. Then in `src-tauri/src/lib.rs`:
+
+```rust
+tauri::Builder::default()
+    .plugin(tauri_plugin_onebillion::init())
+    // your other plugins and your commands
+```
+
+</Step>
+<Step>
+
+### The page side
+
+```bash
+pnpm add @clowk/1billion-tauri@0.1.0
+```
+
+</Step>
+<Step>
+
+### The permission of the plugin
+
+In `src-tauri/capabilities/default.json`, add `onebillion:default` to `permissions`:
+
+```json
+{
+  "identifier": "default",
+  "windows": ["main"],
+  "permissions": ["core:default", "onebillion:default"]
+}
+```
+
+</Step>
+</Steps>
+
+## iOS
+
+Run `pnpm tauri ios init` first, if you have no `src-tauri/gen/apple`.
+
+1. In the Apple Developer site, turn on **Push Notifications** for the App ID of your app.
+2. In `src-tauri/gen/apple/project.yml`, add the entitlement to the target of the app. Change `my-app` to the name of yours:
+
+```yaml
+entitlements:
+  path: my-app_iOS/my-app_iOS.entitlements
+  properties:
+    aps-environment: development
+```
+
+3. Put the same value in the `.entitlements` file:
+
+```xml
+<key>aps-environment</key>
+<string>development</string>
+```
+
+Keep `development`: Xcode changes it to `production` when it signs for TestFlight and the App Store. There is no code to write in Swift.
+
+## Android
+
+Run `pnpm tauri android init` first, if you have no `src-tauri/gen/android`.
+
+1. Put `google-services.json` in `src-tauri/gen/android/app/`. The app in Firebase must have the `identifier` of your `tauri.conf.json`.
+2. In `src-tauri/gen/android/build.gradle.kts`, add these lines to the blocks that are there. Do not replace the blocks:
+
+```kotlin
+buildscript {
+    dependencies {
+        classpath("com.google.gms:google-services:4.6.0")
+    }
+}
+
+allprojects {
+    repositories {
+        maven("https://clowk-in.github.io/1billion-kotlin") { content { includeGroup("in.clowk") } }
+    }
+}
+```
+
+3. In `src-tauri/gen/android/app/build.gradle.kts`:
+
+```kotlin
+plugins {
+    id("com.google.gms.google-services")
+}
+```
+
+There is no code to write in Kotlin. For the icon of the notification and the name of its channel, see [the look of a push](/docs/push/kotlin#the-look-of-a-push).
+
+## The code of the page
+
+This is a full module. Call `startPush` when the person is signed in and the router is ready, `askForPush` in a tap of the person, and `stopPush` at the sign-out.
+
+```ts
+// push.ts
+import { onReceived, onTapped, permission, register, unregister, type Device } from '@clowk/1billion-tauri'
+
+let device: Device | null = null
+
+async function save(next: Device | null) {
+  device = next
+
+  if (!device) return
+
+  // Your own backend. It takes the person from the session, and calls POST /push/devices.
+  await fetch('https://api.example.com/devices', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(device),
+  })
+}
+
+export async function startPush(open: (url: string) => void) {
+  await onTapped((push) => open(push.data.url ?? '/'))
+  await onReceived((push) => console.log('push', push.title))
+
+  // The token can change, so register again at each start. It asks nothing here.
+  if ((await permission()) === 'granted') await save(await register())
+}
+
+export async function askForPush() {
+  await save(await register())
+
+  return device !== null // false: the person said no
+}
+
+export async function stopPush() {
+  if (!device) return
+
+  await fetch('https://api.example.com/devices', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: device.token }),
+  })
+
+  await unregister()
+
+  device = null
+}
+```
+
+Add your own session to these calls, a cookie or a header. The code of the two routes is in [Backend](/docs/push/backend).
+
+Send `platform` and `sandbox` as they come. A wrong `sandbox` is the most common cause of `BadDeviceToken`.
+
+## Ask at the right moment
+
+iOS asks one time only, and Android two. So do not call `register()` at the first start: say first why a push is useful, then call it in a tap.
+
+```ts
+import { permission } from '@clowk/1billion-tauri'
+
+switch (await permission()) {
+  case 'prompt': // nobody asked yet: show your own screen, then call askForPush()
+  case 'granted': // nothing to ask
+  case 'denied': // only the settings of the phone change it: tell the person where
+  case 'unsupported': // a desktop: hide the button
+}
+```
+
+## All the calls
+
+| Call | What |
+|---|---|
+| `permission(): Promise<Permission>` | `granted`, `denied`, `prompt` or `unsupported`. It asks nothing. |
+| `requestPermission(): Promise<Permission>` | Only asks. To get the token, call `register()`. |
+| `register(): Promise<Device \| null>` | Asks when needed, and gives the device, or `null` when the person said no. |
+| `unregister(): Promise<void>` | This device stops to receive. |
+| `onReceived(listener)` | A push that arrived with the app open. |
+| `onTapped(listener)` | A tap, also the one that opened the app. A tap from before waits for this call. |
+
+`onReceived` and `onTapped` give a promise of a function that stops the listener.
+
+| Type | Fields |
+|---|---|
+| `Device` | `token`, `platform` (`ios` or `android`), `sandbox` |
+| `Notification` | `title`, `body`, `data` (each value is a text) |
+| `PushError` | `code`: `unsupported` (a desktop) or `failed`, and `message` |
+
+## Good to know
+
+- **`tauri-plugin-notification`** takes the notifications of iOS for itself. If you use both, add ours **after** it in `lib.rs`.
+- **A tap comes from outside your app.** On Android, another app can open yours with false data. Use `data` to choose a screen, never to do an action by itself.
+- **The simulator** of a Mac with Apple silicon gives a real token.
+- **An Android emulator** needs an image with Google Play services.
+
+Source, example app and changelog: [clowk-in/1billion-tauri](https://github.com/clowk-in/1billion-tauri).

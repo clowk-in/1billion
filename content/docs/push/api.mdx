@@ -1,0 +1,176 @@
+---
+title: Push API
+description: Every push route of 1billion, with its fields, answers, errors, statuses and limits, to register devices and send notifications.
+---
+
+The base URL is `https://api.1billion.clowk.in`. Each route takes `Authorization: Bearer <API key>` and JSON, as the rest of the [API](/docs/api). Call it from your backend, never from an app or a page.
+
+| Route | What it does | Answer |
+|---|---|---|
+| [`POST /push/devices`](#register-a-device) | Registers a device of a person | `201` |
+| [`DELETE /push/devices`](#remove-a-device) | Removes one device, at the sign-out | `204` |
+| [`DELETE /push/users/{user_id}`](#remove-a-person) | Removes all the devices of a person | `204` |
+| [`POST /push`](#send-a-push) | Sends to every device of the people | `202` |
+| [`GET /push/{id}`](#read-a-push) | Reads the result on each device | `200` |
+
+All of it is for the app of the API key: a device of another app is not seen.
+
+## Register a device
+
+```http
+POST /push/devices
+```
+
+```json
+{
+  "user_id": "user_42",
+  "platform": "ios",
+  "token": "<the token of the SDK>",
+  "sandbox": true
+}
+```
+
+| Field | Required | What |
+|---|---|---|
+| `user_id` | yes | The person, in your system: a text of 1 to 200 characters. |
+| `platform` | yes | `ios`, `android` or `web`. |
+| `token` | yes | The token, as the SDK gives it. On the web it is a text with JSON inside: send it as a text, not as an object. |
+| `sandbox` | no | `true` for an iOS build from Xcode, else `false` (the default). Send the value of the SDK. |
+
+`201`:
+
+```json
+{ "id": "7be1…", "user_id": "user_42", "platform": "ios", "sandbox": true }
+```
+
+- The same token is always the same device: a second call updates it, and makes no copy. So register again at each start of the app.
+- The same token with another `user_id` moves the device to that person.
+- A person has at most 20 devices in one app. A new one removes the one not seen for the longest time.
+
+## Remove a device
+
+```http
+DELETE /push/devices
+```
+
+```json
+{ "token": "<the token of the SDK>" }
+```
+
+Call it at the sign-out. The answer is `204`, also for a token that is not there.
+
+## Remove a person
+
+```http
+DELETE /push/users/user_42
+```
+
+Removes every device of the person, for example when the account is deleted. It has no body. Encode the id for a URL. The answer is `204`.
+
+## Send a push
+
+```http
+POST /push
+Idempotency-Key: bill-b_1-due
+```
+
+```json
+{
+  "user_ids": ["user_42"],
+  "title": "Electricity bill",
+  "body": "Due tomorrow: $ 182.40",
+  "data": { "bill_id": "b_1", "url": "/bills/b_1" },
+  "badge": 1,
+  "sound": "default",
+  "ttl": 3600,
+  "collapse_id": "bill-b_1"
+}
+```
+
+| Field | Required | What |
+|---|---|---|
+| `user_ids` | yes | 1 to 100 people. The push goes to every device of each one. |
+| `title`, `body` | one of them | The text of the notification. |
+| `data` | no | An object with only texts as values. It comes to the app in `onTapped` and `onReceived`. |
+| `badge` | no | A whole number from 0 to 99,999. On iOS it is the number on the icon of the app, and `0` takes it off. |
+| `sound` | no | On iOS, `default` plays the sound of the system, and with no `sound` the push is silent. On Android 8 or newer, the notification channel decides. On the web it has no effect. |
+| `ttl` | no | How long the push has a value, in seconds: 1 to 86,400. The default is 3,600. After it, a push that did not go is `expired`. |
+| `collapse_id` | no | Up to 64 bytes. A push replaces the one before it with the same value. |
+
+- An unknown field gets `422`, so a wrong name does not pass in silence.
+- `data` can not have the keys `aps`, `from`, `message_type`, `google` and `gcm`, or a key that starts with `google.` or `gcm.`: Apple and Google keep them.
+- On the web, `data.url` is the page that a tap opens when the site is closed. It must be of your own site.
+- The whole push has at most 4,096 bytes. On the web the browser takes 3,993: over it, the message is `failed` with `PayloadTooLarge`.
+
+`202`, or `200` for an `Idempotency-Key` seen before:
+
+```json
+{ "id": "c41d…", "devices": 2, "throttled": 0, "created_at": "2026-12-22T16:40:00.120-03:00" }
+```
+
+| Field | What |
+|---|---|
+| `id` | The push, for `GET /push/{id}`. |
+| `devices` | How many devices these people have. `0` means that nobody is registered: it is not an error, and it costs nothing. |
+| `throttled` | How many of them are over their own limit, so they do not receive this one. |
+
+`202` means that 1billion has the push, not that it arrived.
+
+## Read a push
+
+```http
+GET /push/c41d…
+```
+
+```json
+{
+  "id": "c41d…",
+  "devices": 1,
+  "throttled": 0,
+  "created_at": "2026-12-22T16:40:00.120-03:00",
+  "messages": [
+    {
+      "id": "e07a…",
+      "device_id": "7be1…",
+      "user_id": "user_42",
+      "platform": "ios",
+      "status": "sent",
+      "reason": "",
+      "attempts": 1,
+      "updated_at": "2026-12-22T16:40:00.910-03:00"
+    }
+  ]
+}
+```
+
+It answers for 7 days, then `404`.
+
+| `status` | Meaning | Credits |
+|---|---|---|
+| `queued` | It waits, or waits for the next try. | taken |
+| `sent` | Apple, Google or the browser accepted it. It does **not** say that the person saw it. | 100 |
+| `failed` | It was refused. `reason` says why. | back |
+| `invalid_token` | The app was removed, or the token is not good any more. 1billion removes the device. | back |
+| `throttled` | The device was over its limit. | never taken |
+| `expired` | The `ttl` passed first. | back |
+| `cancelled` | Push was turned off for the workspace. | back |
+
+Each `reason` is in [Troubleshooting](/docs/push/troubleshooting#the-reasons).
+
+## Errors
+
+The body has `error`, with the cause in words.
+
+| Status | When | Try again? |
+|---|---|---|
+| `400` | The JSON is bad. | no |
+| `401` | The API key is bad. | no |
+| `403` | The workspace is paused for a review. | no |
+| `404` | Push is not on for this workspace, or there is no such push. | no |
+| `422` | A bad field, an unknown field, or an app with no push key. | no |
+| `429` | Too many pushes, or no credits. `retry_after` and the `Retry-After` header have the seconds. With no credits, there is also `buy_url`. | after `retry_after` |
+| `503` | The service is down for a moment (`Retry-After`). | yes |
+
+## Idempotency
+
+Send an `Idempotency-Key` header with `POST /push`. The same key from the same app in 7 days gives the first push (`200`) and sends nothing new. Use a key that names the event, such as `bill-b_1-due`. So a retry after a network error is safe.

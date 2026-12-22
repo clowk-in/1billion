@@ -1,0 +1,90 @@
+---
+title: Push notifications
+description: Send push notifications to iPhone, Android and browsers with one API call, and SDKs for Tauri, Swift, Kotlin and the web.
+---
+
+One call, `POST /push`, sends a notification to every device of a person: iPhone, iPad, Android and the browser. The SDK in your app asks for the permission and gives the token of the device. The API key stays in your backend.
+
+<Callout title="Closed beta">
+  Push works only for the workspaces that we turned on. In any other workspace, each push route answers `404` and the console shows no push page. To ask for it, use Feedback in the [console](https://app.1billion.clowk.in).
+</Callout>
+
+<Cards>
+  <Card title="Setup" href="/docs/push/setup" description="The keys of Apple, Google and the web, from zero to the first push." />
+  <Card title="Backend" href="/docs/push/backend" description="Register devices and send, in Node.js, Ruby and Go." />
+  <Card title="Push API" href="/docs/push/api" description="Every route, field, answer and error." />
+  <Card title="Tauri" href="/docs/push/tauri" description="One plugin for iOS and Android." />
+  <Card title="Swift" href="/docs/push/swift" description="iOS and iPadOS, with no Firebase." />
+  <Card title="Kotlin" href="/docs/push/kotlin" description="Android, with Firebase Messaging." />
+  <Card title="Web" href="/docs/push/web" description="Chrome, Edge, Firefox and Safari, with no Firebase." />
+  <Card title="Troubleshooting" href="/docs/push/troubleshooting" description="Each status and each reason, with what to do." />
+</Cards>
+
+## How a push goes
+
+1. The app calls `register()` of the SDK. The person says yes, and the SDK gives a device: `token`, `platform` and `sandbox`.
+2. The app sends the device to **your backend**, which knows who is signed in.
+3. Your backend calls `POST /push/devices` with the device and your own `user_id`.
+4. Later, your backend calls `POST /push` with that `user_id`. The answer is `202` at once.
+5. 1billion sends to Apple, Google or the browser, for each device of the person.
+6. The app gets the push, and `onTapped` when the person taps it.
+
+An SDK never talks to 1billion. An API key inside an app or a page can be copied by anyone.
+
+## Pick the SDK
+
+| Your app | SDK | Package | Needs |
+|---|---|---|---|
+| Tauri 2, iOS and Android | [Tauri](/docs/push/tauri) | crate `tauri-plugin-onebillion` and npm `@clowk/1billion-tauri` | iOS 14, Android 7 |
+| Swift, UIKit or SwiftUI | [Swift](/docs/push/swift) | `github.com/clowk-in/1billion-swift` | iOS 14 |
+| Kotlin | [Kotlin](/docs/push/kotlin) | `in.clowk:onebillion-push` | Android 7, Google Play services |
+| A website or a PWA | [Web](/docs/push/web) | npm `@clowk/1billion-web` | HTTPS |
+
+The Tauri plugin has the Swift and the Kotlin SDK in it: do not install them too. All four are open source, MIT.
+
+An Expo, React Native or Flutter app has no SDK yet. It can use the API with a token that it gets by itself: the **native** token of the device (APNs or FCM), not an Expo token.
+
+## The calls are the same in each SDK
+
+| Call | What |
+|---|---|
+| `permission()` | What the person decided. It asks nothing. |
+| `requestPermission()` | Asks the person, and gives the answer. |
+| `register()` | Asks when needed, and gives the device. It gives `null` (`nil` in Swift) when the person said no. |
+| `unregister()` | The sign-out: this device stops to receive. |
+| `onReceived` | A push that arrived with the app open. |
+| `onTapped` | A tap on a push, also the one that opened the app. |
+
+Swift also has `start()`, which must run at the launch.
+
+## The words
+
+| Word | What it is |
+|---|---|
+| Device | One phone or one browser of one person, in one app. |
+| `user_id` | The id of the person in **your** system, as text. 1billion does not check it. |
+| Token | The address of the device. Apple, Google or the browser makes it, and it can change. |
+| `sandbox` | `true` only for an iOS build from Xcode. Apple has another server for it. |
+| Key | What lets 1billion send for your app: a `.p8` of Apple, a service account of Google, or a key pair for the web. |
+
+## Limits and price
+
+| What | Value |
+|---|---|
+| Price | 100 credits for each device that Apple, Google or the browser accepted |
+| Users in one request | 100 |
+| Devices of one person, in one app | 20. A new one removes the one not seen for the longest time |
+| Size of a push | 4,096 bytes, title, body and data together. On the web, 3,993 |
+| `ttl` | 1 hour by default, 24 hours at most |
+| Rate, on the credits of the day | 5 devices a second, with a burst of 100 |
+| Rate, with a credit pack | 50 devices a second, with a burst of 500 |
+| One device | 30 pushes a minute, and 500 a day |
+| The log | 7 days |
+
+A push that fails, expires or finds a removed app costs nothing: its credits come back. See [Credits](/docs/guides/credits).
+
+## What push does not do yet
+
+- No silent push: each push has a `title` or a `body`, and shows a notification.
+- No image, no action button and no topic or segment: you send to user ids.
+- No webhook for push, and no "opened" status: read the result with [`GET /push/{id}`](/docs/push/api#read-a-push).

@@ -1,0 +1,139 @@
+---
+title: Push Swift SDK
+description: The 1billion SDK for push on iPhone and iPad in Swift, with the start, the permission, the token, the taps and each call.
+---
+
+For an iOS 14 app or newer, with UIKit or SwiftUI. It has no dependencies and no Firebase. For a Tauri app, use the [Tauri SDK](/docs/push/tauri). First do the [setup](/docs/push/setup) of the Apple key.
+
+## Install
+
+1. In Xcode: **File**, **Add Package Dependencies**, with `https://github.com/clowk-in/1billion-swift`. Or in `Package.swift`:
+
+```swift
+.package(url: "https://github.com/clowk-in/1billion-swift", from: "0.1.0")
+```
+
+2. In the target of your app, **Signing & Capabilities**, add **Push Notifications**.
+
+The module is `OneBillionPush`.
+
+## Start
+
+Call `start()` before the end of the launch. Later, iOS does not give the tap that opened the app. In SwiftUI:
+
+```swift
+import OneBillionPush
+import SwiftUI
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        OneBillionPush.shared.start()
+
+        return true
+    }
+}
+
+@main
+struct MyApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+
+    var body: some Scene {
+        WindowGroup { ContentView() }
+    }
+}
+```
+
+In UIKit, call it in the same method of the `AppDelegate` that you have.
+
+## Register the device
+
+Call `register()` in a tap of the person: iOS asks one time only.
+
+```swift
+if let device = try await OneBillionPush.shared.register() {
+    try await backend.save(device) // token, platform and sandbox
+}
+```
+
+`backend` is your own code: it calls your server, and your server calls [`POST /push/devices`](/docs/push/backend). `Device` is `Codable`, so its JSON has the right names already:
+
+```swift
+func save(_ device: Device) async throws {
+    var request = URLRequest(url: URL(string: "https://api.example.com/devices")!)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try JSONEncoder().encode(device)
+
+    _ = try await URLSession.shared.data(for: request)
+}
+```
+
+A token can change. So register at each start too, when the person already said yes. It asks nothing then:
+
+```swift
+if await OneBillionPush.shared.permission() == .granted {
+    if let device = try await OneBillionPush.shared.register() { try await backend.save(device) }
+}
+```
+
+`sandbox` is `true` for a build from Xcode, and `false` for TestFlight and the App Store. Send it always.
+
+## Ask for the permission
+
+`register()` asks by itself. To show a screen of your own first:
+
+```swift
+switch await OneBillionPush.shared.permission() {
+case .prompt:
+    // Nobody asked yet. Say why a push is useful, then ask:
+    let answer = try await OneBillionPush.shared.requestPermission() // .granted or .denied
+case .denied:
+    // iOS does not ask again. Only the Settings app changes it:
+    await UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!)
+case .granted:
+    break
+}
+```
+
+## Pushes and taps
+
+```swift
+OneBillionPush.shared.onReceived = { push in refreshBills() }
+OneBillionPush.shared.onTapped = { push in open(bill: push.data["bill_id"]) }
+```
+
+Set them when your screen is ready: a tap from before waits for `onTapped`.
+
+## Sign-out
+
+Ask your backend to call [`DELETE /push/devices`](/docs/push/api#remove-a-device) with the token, and call `OneBillionPush.shared.unregister()`. Without it, the next person in this phone can get a push of the one before.
+
+## All the calls
+
+All are in `OneBillionPush.shared`, on the main actor.
+
+| Call | What |
+|---|---|
+| `start()` | Gets ready for the token and the taps. One time, before the end of the launch. It asks nothing. |
+| `permission() async -> Permission` | `.granted`, `.denied` or `.prompt`. It asks nothing. |
+| `requestPermission() async throws -> Permission` | Only asks, for alerts, sounds and badges. |
+| `register() async throws -> Device?` | Asks when nobody answered yet. `nil` when the person said no. It throws when Apple gives no token: no network, or no Push Notifications capability. |
+| `unregister()` | This device stops to receive. |
+| `onDevice: ((Device) -> Void)?` | Each token that Apple gives, also the one of `register()`. |
+| `onReceived: ((PushNotification) -> Void)?` | A push that arrived with the app open. |
+| `onTapped: ((PushNotification) -> Void)?` | A tap, also the one that opened the app. |
+| `foreground: UNNotificationPresentationOptions` | What iOS shows with the app open. The default is `[.banner, .list, .sound, .badge]`. Use `[]` to show nothing. |
+| `didRegister(deviceToken:)`, `didFailToRegister(error:)` | Only when your delegate has the two token methods of its own: call these in them. |
+
+| Type | Fields |
+|---|---|
+| `Device` | `token`, `platform` (always `ios`), `sandbox` |
+| `PushNotification` | `title`, `body`, `data` (`[String: String]`) |
+| `Permission` | `.granted`, `.denied`, `.prompt` |
+
+## Good to know
+
+- **Another library with notifications:** iOS has one `UNUserNotificationCenter` delegate. A library that sets its own after `start()` takes the taps from us.
+- **iOS 27** stops an app with no scene life cycle. A SwiftUI app has it already.
+
+Source, example app and changelog: [clowk-in/1billion-swift](https://github.com/clowk-in/1billion-swift).

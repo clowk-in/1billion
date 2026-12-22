@@ -1,0 +1,141 @@
+---
+title: Push Kotlin SDK
+description: The 1billion SDK for push on Android in Kotlin, with the Gradle setup, the permission, the token, the taps, the icon and each call.
+---
+
+For Android 7 (API 24) or newer, with Google Play services. It uses Firebase Messaging of Google, the way to reach an Android phone, and starts by itself. For a Tauri app, use the [Tauri SDK](/docs/push/tauri). First do the [setup](/docs/push/setup) of the Google key.
+
+## Install
+
+1. In `settings.gradle.kts`, add the address of the library. It needs no account and no token:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://clowk-in.github.io/1billion-kotlin") { content { includeGroup("in.clowk") } }
+    }
+}
+```
+
+2. In `build.gradle.kts` of your app:
+
+```kotlin
+plugins {
+    id("com.google.gms.google-services") version "4.6.0"
+}
+
+dependencies {
+    implementation("in.clowk:onebillion-push:0.1.0")
+}
+```
+
+3. Put `google-services.json` of Firebase beside this `build.gradle.kts`.
+
+The package is `clowk.onebillion.push`. There is no service, channel or code to add to your manifest or your activity.
+
+## Register the device
+
+Call `register()` in a tap of the person: Android asks two times at most.
+
+```kotlin
+import clowk.onebillion.push.OneBillionPush
+
+lifecycleScope.launch {
+    val device = OneBillionPush.register() ?: return@launch // the person said no
+
+    backend.save(device.token, device.platform, device.sandbox)
+}
+```
+
+`backend` is your own code: it calls your server, and your server calls [`POST /push/devices`](/docs/push/backend).
+
+A token can change. So register at each start too, when the person already said yes. It asks nothing then:
+
+```kotlin
+if (OneBillionPush.permission() == Permission.GRANTED) {
+    OneBillionPush.register()?.let { backend.save(it.token, it.platform, it.sandbox) }
+}
+```
+
+## Ask for the permission
+
+`register()` asks by itself. To show a screen of your own first:
+
+```kotlin
+import clowk.onebillion.push.OneBillionPush
+import clowk.onebillion.push.Permission
+
+when (OneBillionPush.permission()) {
+    // Nobody asked yet. Say why a push is useful, then ask:
+    Permission.PROMPT -> OneBillionPush.requestPermission() // GRANTED or DENIED
+
+    // Only the settings of the phone change it for sure:
+    Permission.DENIED -> startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    )
+
+    Permission.GRANTED -> Unit
+}
+```
+
+Before Android 13 there is no question: the permission is there from the start.
+
+## Pushes and taps
+
+```kotlin
+OneBillionPush.onReceived = { push -> refreshBills() }
+OneBillionPush.onTapped = { push -> openBill(push.data["bill_id"]) }
+```
+
+Set them when your screen is ready: a tap from before waits for `onTapped`. The first activity of your app must be a `ComponentActivity` (an `AppCompatActivity` is one).
+
+## Sign-out
+
+Ask your backend to call [`DELETE /push/devices`](/docs/push/api#remove-a-device) with the token, and call `OneBillionPush.unregister()`. Without it, the next person in this phone can get a push of the one before.
+
+## The look of a push
+
+**The icon.** Android wants a white icon with a transparent background. Without one, it uses the icon of your app, which is often a white square. In `AndroidManifest.xml`, in `<application>`:
+
+```xml
+<meta-data
+    android:name="com.google.firebase.messaging.default_notification_icon"
+    android:resource="@drawable/ic_push" />
+```
+
+**The name of the channel**, which the person sees in the settings, is "Notifications". To change it, put your own text in `strings.xml`:
+
+```xml
+<string name="onebillion_push_channel">Bills</string>
+```
+
+## All the calls
+
+All are in `OneBillionPush`. The listeners run on the main thread.
+
+| Call | What |
+|---|---|
+| `permission(): Permission` | `GRANTED`, `DENIED` or `PROMPT`. It asks nothing. |
+| `suspend requestPermission(): Permission` | Only asks. It needs an open activity. |
+| `suspend register(): Device?` | Asks when needed. `null` when the person said no. It throws a `PushException` when Google gives no token: no network, or no `google-services.json`. |
+| `suspend unregister()` | This device stops to receive. It throws a `PushException` with no network. |
+| `onDevice: ((Device) -> Unit)?` | Each token that Google gives, also the one of `register()`. It can give the same one two times. |
+| `onReceived: ((PushNotification) -> Unit)?` | A push that arrived with the app open. |
+| `onTapped: ((PushNotification) -> Unit)?` | A tap, also the one that opened the app. |
+| `foreground: Boolean` | If Android shows a push that arrives with the app open. The default is `true`. |
+
+| Type | Fields |
+|---|---|
+| `Device` | `token`, `platform` (always `android`), `sandbox` (always `false`) |
+| `PushNotification` | `title`, `body`, `data` (`Map<String, String>`) |
+| `Permission` | `GRANTED`, `DENIED`, `PROMPT` |
+
+## Good to know
+
+- **A tap comes from outside your app.** Another app can open yours with false data. Use `data` to choose a screen, never to do an action by itself.
+- **Another library with a `FirebaseMessagingService`:** Android gives the pushes to only one. Keep one of the two.
+- **No Google Play services** (some Huawei phones): `register()` throws.
+
+Source, example app and changelog: [clowk-in/1billion-kotlin](https://github.com/clowk-in/1billion-kotlin).

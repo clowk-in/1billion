@@ -1,0 +1,303 @@
+---
+title: Push backend
+description: The code of your server for push, in Node.js, Ruby and Go, to register a device, remove it at the sign-out and send a notification.
+---
+
+Your backend does three things: it registers the device, removes it at the sign-out, and sends. The SDKs `1billion` for Ruby, Node.js and Go send e-mail and have no push call yet, so use plain HTTP. This is all the code.
+
+## The three calls
+
+<Tabs items={['Node.js', 'Ruby', 'Go']}>
+<Tab value="Node.js">
+
+```ts
+// push.ts, for Node.js 22 or newer, or Bun
+type Device = { token: string; platform: "ios" | "android" | "web"; sandbox: boolean }
+
+type Push = {
+  user_ids: string[]
+  title?: string
+  body?: string
+  data?: Record<string, string>
+  badge?: number
+  sound?: string
+  ttl?: number
+  collapse_id?: string
+}
+
+async function call(method: string, path: string, body: unknown, headers: Record<string, string> = {}) {
+  const answer = await fetch(`https://api.1billion.clowk.in${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${process.env.ONEBILLION_API_KEY}`,
+      "Content-Type": "application/json",
+      ...headers,
+    },
+    body: JSON.stringify(body),
+  })
+
+  if (!answer.ok) throw new Error(`1billion ${answer.status}: ${await answer.text()}`)
+
+  return answer.status === 204 ? null : answer.json()
+}
+
+export function registerDevice(userId: string, { token, platform, sandbox }: Device) {
+  return call("POST", "/push/devices", { user_id: userId, token, platform, sandbox })
+}
+
+export function removeDevice(token: string) {
+  return call("DELETE", "/push/devices", { token })
+}
+
+export function sendPush(push: Push, idempotencyKey: string) {
+  return call("POST", "/push", push, { "Idempotency-Key": idempotencyKey })
+}
+```
+
+</Tab>
+<Tab value="Ruby">
+
+```ruby
+# app/services/one_billion_push.rb, with only the standard library
+require "json"
+require "net/http"
+
+module OneBillionPush
+  class Error < StandardError; end
+
+  API = "https://api.1billion.clowk.in"
+
+  module_function
+
+  def register_device(user_id, token:, platform:, sandbox: false)
+    call(Net::HTTP::Post, "/push/devices", { user_id: user_id, token: token, platform: platform, sandbox: sandbox })
+  end
+
+  def remove_device(token)
+    call(Net::HTTP::Delete, "/push/devices", { token: token })
+  end
+
+  def send_push(idempotency_key:, **push)
+    call(Net::HTTP::Post, "/push", push, "Idempotency-Key" => idempotency_key)
+  end
+
+  def call(verb, path, body, headers = {})
+    uri = URI("#{API}#{path}")
+    request = verb.new(uri, { "Authorization" => "Bearer #{ENV.fetch("ONEBILLION_API_KEY")}", "Content-Type" => "application/json" }.merge(headers))
+    request.body = body.to_json
+
+    answer = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 5, read_timeout: 10) { |http| http.request(request) }
+
+    raise Error, "1billion #{answer.code}: #{answer.body}" unless answer.is_a?(Net::HTTPSuccess)
+
+    JSON.parse(answer.body) if answer.body.to_s != ""
+  end
+end
+```
+
+</Tab>
+<Tab value="Go">
+
+```go
+// Package push calls the push API of 1billion, with only the standard library.
+package push
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"time"
+)
+
+const api = "https://api.1billion.clowk.in"
+
+var client = &http.Client{Timeout: 10 * time.Second}
+
+type Device struct {
+	UserID   string `json:"user_id"`
+	Token    string `json:"token"`
+	Platform string `json:"platform"`
+	Sandbox  bool   `json:"sandbox"`
+}
+
+type Push struct {
+	UserIDs    []string          `json:"user_ids"`
+	Title      string            `json:"title,omitempty"`
+	Body       string            `json:"body,omitempty"`
+	Data       map[string]string `json:"data,omitempty"`
+	Badge      *int              `json:"badge,omitempty"`
+	Sound      string            `json:"sound,omitempty"`
+	TTL        int               `json:"ttl,omitempty"`
+	CollapseID string            `json:"collapse_id,omitempty"`
+}
+
+func Register(ctx context.Context, device Device) error {
+	return call(ctx, http.MethodPost, "/push/devices", device, "")
+}
+
+func Remove(ctx context.Context, token string) error {
+	return call(ctx, http.MethodDelete, "/push/devices", map[string]string{"token": token}, "")
+}
+
+func Send(ctx context.Context, push Push, idempotencyKey string) error {
+	return call(ctx, http.MethodPost, "/push", push, idempotencyKey)
+}
+
+func call(ctx context.Context, method, path string, body any, idempotencyKey string) error {
+	raw, err := json.Marshal(body)
+
+	if err != nil {
+		return err
+	}
+
+	req, err := http.NewRequestWithContext(ctx, method, api+path, bytes.NewReader(raw))
+
+	if err != nil {
+		return err
+	}
+
+	req.Header.Set("Authorization", "Bearer "+os.Getenv("ONEBILLION_API_KEY"))
+	req.Header.Set("Content-Type", "application/json")
+
+	if idempotencyKey != "" {
+		req.Header.Set("Idempotency-Key", idempotencyKey)
+	}
+
+	res, err := client.Do(req)
+
+	if err != nil {
+		return err
+	}
+
+	defer res.Body.Close()
+
+	if res.StatusCode >= 300 {
+		text, _ := io.ReadAll(res.Body)
+
+		return fmt.Errorf("1billion %d: %s", res.StatusCode, text)
+	}
+
+	return nil
+}
+```
+
+</Tab>
+</Tabs>
+
+## The routes for your app
+
+The app calls these two routes of your backend. The names are yours. Take the person from the **session**, never from the body: else anyone can register a device for another person and read their notifications.
+
+<Tabs items={['Hono', 'Rails']}>
+<Tab value="Hono">
+
+```ts
+app.post("/devices", async (c) => {
+  await registerDevice(c.get("user").id, await c.req.json())
+
+  return c.body(null, 204)
+})
+
+app.delete("/devices", async (c) => {
+  const { token } = await c.req.json()
+
+  await removeDevice(token)
+
+  return c.body(null, 204)
+})
+```
+
+</Tab>
+<Tab value="Rails">
+
+```ruby
+class DevicesController < ApplicationController
+  before_action :authenticate_user!
+
+  def create
+    OneBillionPush.register_device(
+      current_user.id.to_s,
+      token: params.require(:token),
+      platform: params.require(:platform),
+      sandbox: params[:sandbox] == true
+    )
+
+    head :no_content
+  end
+
+  def destroy
+    OneBillionPush.remove_device(params.require(:token))
+
+    head :no_content
+  end
+end
+```
+
+</Tab>
+</Tabs>
+
+`user_id` is a text: turn a number into a text first.
+
+## Send
+
+<Tabs items={['Node.js', 'Ruby', 'Go']}>
+<Tab value="Node.js">
+
+```ts
+await sendPush(
+  {
+    user_ids: ["user_42"],
+    title: "Electricity bill",
+    body: "Due tomorrow: $ 182.40",
+    data: { bill_id: "b_1", url: "/bills/b_1" },
+    sound: "default",
+    collapse_id: "bill-b_1",
+  },
+  "bill-b_1-due",
+)
+```
+
+</Tab>
+<Tab value="Ruby">
+
+```ruby
+OneBillionPush.send_push(
+  user_ids: ["user_42"],
+  title: "Electricity bill",
+  body: "Due tomorrow: $ 182.40",
+  data: { bill_id: "b_1", url: "/bills/b_1" },
+  sound: "default",
+  collapse_id: "bill-b_1",
+  idempotency_key: "bill-b_1-due"
+)
+```
+
+</Tab>
+<Tab value="Go">
+
+```go
+err := push.Send(ctx, push.Push{
+	UserIDs:    []string{"user_42"},
+	Title:      "Electricity bill",
+	Body:       "Due tomorrow: $ 182.40",
+	Data:       map[string]string{"bill_id": "b_1", "url": "/bills/b_1"},
+	Sound:      "default",
+	CollapseID: "bill-b_1",
+}, "bill-b_1-due")
+```
+
+</Tab>
+</Tabs>
+
+## Rules for a good backend
+
+- **Send from a background job**, not in the request of a person.
+- **Try again only on a `429`, a `503` or a network error**, with the same `Idempotency-Key`. On a `429`, wait `retry_after` seconds.
+- **More than 100 people:** make one call for each 100, each with its own `Idempotency-Key`.
+- **Save no token.** 1billion keeps the devices and removes the dead ones. You need only the `user_id`.
+- **Put no secret in the push.** It can show on a locked screen. Send an id in `data`, and let the app load the rest.
+- **When an account is deleted**, call [`DELETE /push/users/{user_id}`](/docs/push/api#remove-a-person).

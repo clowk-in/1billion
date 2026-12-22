@@ -20,6 +20,8 @@ Each day, at 00:00 in the time zone of the workspace (Brasília by default), the
 | A recipient that fails a check before the send (`422`) | 0 |
 | A webhook event that your app answered with 2xx | 100 (a failed try costs nothing) |
 | An address validation (`POST /validate`) | 100 |
+| A [push notification](/docs/push) that Apple, Google or the browser accepted, for each device (closed beta) | 100 |
+| A push that failed, expired or found a removed app | 0, we pay it back |
 | The first 3 domains of a workspace | 0 |
 | Each domain after them, one time | 1,000,000 |
 | Turn on [receiving](/docs/guides/receiving) for the first 3 domains that use it | 0 |

@@ -1,0 +1,114 @@
+---
+title: Push web SDK
+description: The 1billion SDK for push in the browser, with the service worker, the permission, the token and the taps, for Chrome, Edge, Firefox and Safari.
+---
+
+`@clowk/1billion-web` brings push to a website or a PWA with the standard Web Push protocol. It has no dependencies and no Firebase. First make the key of the web in the [setup](/docs/push/setup).
+
+This package is for the browser, and has no API key in it. `@clowk/1billion` is another package, for the server.
+
+## Install
+
+```bash
+pnpm add @clowk/1billion-web
+cp node_modules/@clowk/1billion-web/dist/1billion-sw.js public/
+```
+
+The service worker must be in your site, at `/1billion-sw.js`. Copy it again when you update the package. The site needs HTTPS, and `http://localhost` works too.
+
+If your site has a service worker already, load ours in it, and give the address of yours to `register` in `serviceWorker`:
+
+```js
+importScripts('/1billion-sw.js')
+```
+
+## The code of the page
+
+This is a full module. Call `startPush` at the start of the page, `askForPush` in a click of the person, and `stopPush` at the sign-out.
+
+```ts
+// push.ts
+import { onTapped, permission, register, unregister, type Device } from '@clowk/1billion-web'
+
+const options = {
+  publicKey: 'B…', // from the console, card Push, Web. It is not a secret.
+  icon: '/icon-192.png',
+}
+
+async function save(device: Device | null) {
+  if (!device) return
+
+  // Your own backend. It takes the person from the session, and calls POST /push/devices.
+  await fetch('/devices', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(device),
+  })
+}
+
+export async function startPush(open: (url: string) => void) {
+  onTapped((push) => open(push.data.url ?? '/'))
+
+  // The token can change, so register again at each start. It asks nothing here.
+  if (permission() === 'granted') await save(await register(options))
+}
+
+export async function askForPush() {
+  const device = await register(options)
+
+  await save(device)
+
+  return device !== null // false: the person said no
+}
+
+export async function stopPush() {
+  const device = await unregister()
+
+  if (!device) return
+
+  await fetch('/devices', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: device.token }),
+  })
+}
+```
+
+The code of the two routes is in [Backend](/docs/push/backend). `device.token` is a text with JSON inside. Send it as it is, and do not parse it.
+
+## Taps
+
+- **The site is closed:** a tap opens `data.url` when it is an address of your site, else the first page.
+- **The site is open:** the page gets the focus, and `onTapped` decides where to go.
+
+`onTapped` also gives the tap that opened the page.
+
+## All the calls
+
+| Call | What |
+|---|---|
+| `isSupported()` | If this browser can receive push here. |
+| `permission()` | `granted`, `denied`, `prompt` or `unsupported`. It asks nothing. |
+| `requestPermission()` | Only asks, and gives a promise of the same answers. |
+| `register({ publicKey, serviceWorker?, icon? })` | Asks when needed, and gives the device, or `null` when the person said no. |
+| `current()` | The device now, with no question. `null` when it is not registered. |
+| `unregister()` | Stops the push in this browser, and gives the device that stopped, or `null`. |
+| `onReceived(listener)` | A push that arrived with the page open. |
+| `onTapped(listener)` | A tap, also the one that opened the page. |
+
+`onReceived` and `onTapped` give a function that stops the listener.
+
+| Type | Fields |
+|---|---|
+| `Device` | `token`, `platform` (always `web`), `sandbox` (always `false`) |
+| `Notification` | `id`, `title`, `body`, `data` (each value is a text) |
+| `PushError` | `code`: `unsupported`, `bad_public_key` or `failed`, and `message` |
+
+## Good to know
+
+- **iPhone and iPad:** Safari has push only in a site that the person put on the home screen. In a tab, `permission()` is `unsupported`.
+- **After a "no"**, a page can not ask again. Say first why a push is useful, and ask after a click.
+- **Brave** needs "Use Google services for push messaging" on in its settings.
+- **The icon** is one for all the notifications: the `icon` of `register`.
+
+Source and changelog: [clowk-in/1billion-web](https://github.com/clowk-in/1billion-web).

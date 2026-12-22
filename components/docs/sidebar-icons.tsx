@@ -2,6 +2,7 @@ import type { LucideIcon, LucideProps } from 'lucide-react';
 import { createElement } from 'react';
 import {
   BadgeCheck,
+  Bell,
   BellRing,
   BookOpen,
   Braces,
@@ -13,12 +14,16 @@ import {
   Gem,
   Globe,
   Hexagon,
+  KeyRound,
+  LifeBuoy,
   ListX,
   Mail,
   Network,
   Package,
   Rocket,
   Send,
+  Server,
+  Smartphone,
   Zap,
 } from 'lucide-react';
 
@@ -29,6 +34,7 @@ const sections: Record<string, LucideIcon> = {
   '/docs/getting-started': Rocket,
   '/docs/api': Braces,
   '/docs/guides': BookOpen,
+  '/docs/push': Bell,
   '/docs/sdks': Package,
 };
 
@@ -46,6 +52,16 @@ const pages: Record<string, LucideIcon> = {
   '/docs/guides/domains': Globe,
   '/docs/guides/subdomains': Network,
   '/docs/guides/credits': Coins,
+
+  '/docs/push': Bell,
+  '/docs/push/setup': KeyRound,
+  '/docs/push/backend': Server,
+  '/docs/push/api': Braces,
+  '/docs/push/tauri': Smartphone,
+  '/docs/push/swift': Smartphone,
+  '/docs/push/kotlin': Smartphone,
+  '/docs/push/web': Globe,
+  '/docs/push/troubleshooting': LifeBuoy,
 
   '/docs/sdks': Package,
   '/docs/sdks/ruby': Gem,

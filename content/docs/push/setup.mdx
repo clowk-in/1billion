@@ -1,0 +1,95 @@
+---
+title: Push setup
+description: From zero to the first push, with the .p8 key of Apple, the service account of Firebase and the key of the web in the 1billion console.
+---
+
+Set up only the platforms that you use. The console is in Portuguese, so the names of its buttons are here as you see them.
+
+<Steps>
+<Step>
+
+### Open your app in the console
+
+In the [console](https://app.1billion.clowk.in), open **Apps e chaves**, then your app. The card **Push** has one line for each platform. When there is no such card, push is not on for your workspace.
+
+One app of 1billion has one key for each platform. So make one app for each product: two iPhone apps with different Bundle IDs need two apps of 1billion.
+
+</Step>
+<Step>
+
+### Apple, for iPhone and iPad
+
+You need an account of the Apple Developer Program.
+
+1. In [Keys](https://developer.apple.com/account/resources/authkeys/list), make a key with **Apple Push Notifications service (APNs)**. Let it work for both sandbox and production.
+2. Download the `.p8` file. Apple gives it one time only, so keep a copy in a safe place.
+3. In **Identifiers**, open your App ID and turn on **Push Notifications**.
+4. In the console, card **Push**, line **Apple**, click **Configurar**. Send the `.p8`, and write the Key ID, the Team ID and the Bundle ID.
+
+| Value | Where it is |
+|---|---|
+| Key ID | 10 characters, in the page of the key and in the name of the file, `AuthKey_XXXXXXXXXX.p8` |
+| Team ID | 10 characters, in **Membership details** of your Apple account |
+| Bundle ID | The identifier of the app in Xcode, or `identifier` in `tauri.conf.json` |
+
+</Step>
+<Step>
+
+### Google, for Android
+
+1. In the [Firebase console](https://console.firebase.google.com), make a project and add your Android app, with its application id.
+2. Download `google-services.json`. It goes **in the app**, as the [Kotlin](/docs/push/kotlin) and [Tauri](/docs/push/tauri) pages say.
+3. In **Project settings**, **Service accounts**, click **Generate new private key**. This JSON file goes **in 1billion**.
+4. In the console, card **Push**, line **Google**, click **Configurar** and send the file.
+
+<Callout type="warn" title="Two JSON files">
+  `google-services.json` is for the app. The service account is a secret for 1billion only: never put it in the app or in git. Both must be of the same Firebase project.
+</Callout>
+
+</Step>
+<Step>
+
+### Web, for browsers
+
+In the card **Push**, line **Web**, click **Configurar**, then **Criar chave**. There is no file and no Firebase. The page shows the public key, which goes in your site: it is not a secret.
+
+Keep this key. If you remove it and make a new one, the browsers that registered before stop to receive until each person opens your site again.
+
+</Step>
+<Step>
+
+### Put the SDK in the app
+
+Follow the page of your SDK: [Tauri](/docs/push/tauri), [Swift](/docs/push/swift), [Kotlin](/docs/push/kotlin) or [Web](/docs/push/web). Then send each device to your [backend](/docs/push/backend), which registers it.
+
+</Step>
+<Step>
+
+### Send a test
+
+In the console, open **Aparelhos**. Your device is in the list. Click **Enviar teste**: a real push goes to it, and the page shows the result. It costs the same 100 credits.
+
+When it does not arrive, the page says why. See [Troubleshooting](/docs/push/troubleshooting).
+
+</Step>
+<Step>
+
+### Send from your backend
+
+```bash
+curl https://api.1billion.clowk.in/push \
+  -H "Authorization: Bearer $ONEBILLION_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_ids": ["user_42"],
+    "title": "Electricity bill",
+    "body": "Due tomorrow: $ 182.40",
+    "data": { "bill_id": "b_1" },
+    "sound": "default"
+  }'
+```
+
+The API key is the one of the same app. It is the key that you use for [`POST /send`](/docs/api/send).
+
+</Step>
+</Steps>
