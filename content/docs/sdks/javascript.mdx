@@ -7,7 +7,7 @@ description: The package @clowk/1billion sends from Node.js 22 or newer, a Next.
 pnpm add @clowk/1billion
 ```
 
-Node.js 22 or newer, or Bun. The package is ESM only, with no dependencies.
+Node.js 22 or newer, or Bun. The package is ESM only, with no dependencies. To write a mail in JSX, see [React Email](#react-email).
 
 ```ts
 import { OneBillion, OneBillionError } from "@clowk/1billion"
@@ -40,6 +40,27 @@ await mail.message(messages[0].id)
 await mail.unsuppress("jane@example.com")
 await mail.validate("jane@gmial.com")
 ```
+
+## React Email
+
+From version 0.5.0, `react` takes a React component in place of `html`. It is the `react` field of Resend.
+
+```bash
+pnpm add @react-email/render react react-dom
+```
+
+```tsx
+import { Welcome } from "@/emails/welcome"
+
+await mail.emails.send({
+  from: "Acme <hi@acme.com>",
+  to: "jane@example.com",
+  subject: "Welcome",
+  react: <Welcome name="Jane" />,
+})
+```
+
+The SDK renders the component on your server and sends the HTML: the API gets only HTML. `mail.send` takes `react` too. The 3 packages are optional: without `react`, you do not need them. `html` and `react` together are a `validation_error`.
 
 ## Next.js
 
