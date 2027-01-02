@@ -121,10 +121,57 @@ env:
   ONEBILLION_API_KEY: ob_local
 ```
 
+## On a shared server
+
+On a staging server, the whole team can read the mail of the app. Put a sign-in in front of it: 1billion-local works with any service that has OpenID Connect, for example [Clowk](https://clowk.in), Google, Auth0 or Keycloak. It is off by default, and these variables turn it on:
+
+| Variable | What |
+|---|---|
+| `APP_URL` | The public address, for example `https://mail.staging.acme.com` |
+| `OIDC_ISSUER` | The address of the service |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | The app that you make in the service |
+| `OIDC_ALLOW` | Who can enter, with commas: an address, or `@acme.com` for a domain. `*` is everybody that the service signs in |
+| `API_KEY` | The only key that the API accepts. You choose it |
+
+In the service, the redirect URI is `https://mail.staging.acme.com/auth/callback`.
+
+<Tabs items={['Clowk', 'Google']}>
+<Tab value="Clowk">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://your-app.clowk.dev
+OIDC_CLIENT_ID=oidc_...
+OIDC_CLIENT_SECRET=oidc_secret_...
+OIDC_ALLOW=*
+API_KEY=ob_staging_a-long-key
+```
+
+Make the app in **Configure → OIDC Apps** of your instance. `*` is right here, because the allowlist of the app, on its **Security** tab, says who enters. A new app blocks everyone. See [OIDC Apps](https://clowk.in/docs/integrations/oidc-apps).
+
+</Tab>
+<Tab value="Google">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://accounts.google.com
+OIDC_CLIENT_ID=...apps.googleusercontent.com
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=@acme.com
+API_KEY=ob_staging_a-long-key
+```
+
+Do not use `*` with Google: it is everybody with a Google account.
+
+</Tab>
+</Tabs>
+
+People sign in to read the mail. Your app does not: it sends with `API_KEY`, in its `ONEBILLION_API_KEY`, and a test reads `/local/mails` with the same key. With only some of the `OIDC_*` variables, the program does not start, so a wrong name never leaves the mail open.
+
 ## What is different
 
 - It has no `/validate`, no `/suppressions` and no push: they answer 404.
 - It sends each webhook one time. Production tries again for up to 48 hours.
 - It accepts role addresses and disposable inboxes. Set `STRICT_CHECKS=true` to refuse them, as in production.
 
-The program has its own docs at [localhost:4025/docs](http://localhost:4025/docs), with the configuration, and with the sign-in for a shared server.
+The program has its own docs at [localhost:4025/docs](http://localhost:4025/docs), with all the configuration.
