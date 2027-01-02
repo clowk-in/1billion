@@ -135,7 +135,7 @@ On a staging server, the whole team can read the mail of the app. Put a sign-in 
 
 In the service, the redirect URI is `https://mail.staging.acme.com/auth/callback`.
 
-<Tabs items={['Clowk', 'Google']}>
+<Tabs items={['Clowk', 'Google', 'Auth0', 'Keycloak', 'Another service']}>
 <Tab value="Clowk">
 
 ```bash
@@ -161,7 +161,49 @@ OIDC_ALLOW=@acme.com
 API_KEY=ob_staging_a-long-key
 ```
 
-Do not use `*` with Google: it is everybody with a Google account.
+Make an OAuth client of the type **Web application** in the Google Cloud console. Do not use `*` with Google: it is everybody with a Google account.
+
+</Tab>
+<Tab value="Auth0">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://your-tenant.us.auth0.com/
+OIDC_CLIENT_ID=...
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=@acme.com
+API_KEY=ob_staging_a-long-key
+```
+
+Make an application of the type **Regular Web Application**, and add the redirect URI to **Allowed Callback URLs**. Keep the `/` at the end of the issuer.
+
+</Tab>
+<Tab value="Keycloak">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://sso.acme.com/realms/team
+OIDC_CLIENT_ID=1billion-local
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=*
+API_KEY=ob_staging_a-long-key
+```
+
+Make an OpenID Connect client in the realm, with **Client authentication** on, and add the redirect URI to **Valid redirect URIs**. `*` is everybody in the realm.
+
+</Tab>
+<Tab value="Another service">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://sso.acme.com
+OIDC_CLIENT_ID=...
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=@acme.com
+API_KEY=ob_staging_a-long-key
+```
+
+The service needs discovery (`/.well-known/openid-configuration` below the issuer), and must give the email of the person.
 
 </Tab>
 </Tabs>
