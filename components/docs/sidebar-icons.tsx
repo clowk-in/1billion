@@ -15,6 +15,7 @@ import {
   Globe,
   Hexagon,
   KeyRound,
+  Laptop,
   LifeBuoy,
   ListX,
   Mail,
@@ -48,6 +49,7 @@ const pages: Record<string, LucideIcon> = {
   '/docs/api/suppressions': ListX,
   '/docs/api/validate': BadgeCheck,
 
+  '/docs/guides/local': Laptop,
   '/docs/guides/webhooks': BellRing,
   '/docs/guides/domains': Globe,
   '/docs/guides/subdomains': Network,

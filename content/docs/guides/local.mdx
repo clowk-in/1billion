@@ -1,0 +1,225 @@
+---
+title: Local development
+description: Run 1billion-local on your machine or in CI. It has the same API, keeps each mail in place of sending it, and shows it in the browser.
+---
+
+[1billion-local](https://github.com/clowk-in/1billion-local) is one program that answers as the 1billion API. No mail leaves it: you read each one in the browser, at the moment that your app sends it. It is open source, and needs no account and no domain.
+
+## Run it
+
+<Tabs items={['Docker', 'Homebrew', 'curl']}>
+<Tab value="Docker">
+
+```bash
+docker run --rm -p 4025:4025 ghcr.io/clowk-in/1billion-local
+```
+
+</Tab>
+<Tab value="Homebrew">
+
+```bash
+brew install clowk-in/tap/1billion-local
+
+1billion-local
+```
+
+</Tab>
+<Tab value="curl">
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/clowk-in/1billion-local/main/install.sh | sh
+
+1billion-local
+```
+
+</Tab>
+</Tabs>
+
+Open [localhost:4025](http://localhost:4025) for the inbox. Homebrew and curl work on Linux, and on a Mac with Apple Silicon.
+
+## Point your app to it
+
+```bash
+ONEBILLION_URL=http://localhost:4025
+ONEBILLION_API_KEY=ob_local
+```
+
+The [SDKs](/docs/sdks) read these variables, so the code of your app does not change. Any API key works.
+
+In Rails, use the same delivery method in development:
+
+```ruby
+# config/environments/development.rb
+config.action_mailer.delivery_method = :onebillion
+```
+
+Without an SDK, send to the same path with cURL:
+
+```bash
+curl http://localhost:4025/send \
+  -H "Authorization: Bearer ob_local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "Acme <hi@acme.com>",
+    "to": "jane@example.com",
+    "subject": "Your code",
+    "body": { "text": "Your code is 482 913" }
+  }'
+```
+
+## Force a result
+
+| Address | Result |
+|---|---|
+| `delivered@1billion.test` | The mail arrives. Any other address does too |
+| `bounced@1billion.test` | The server of the recipient refuses it |
+
+A tag makes each test its own address: `bounced+signup@1billion.test`.
+
+## Webhooks
+
+Set the address of your app, in the console or in the environment:
+
+```bash
+WEBHOOK_URL=http://localhost:3000/webhooks
+```
+
+Copy the secret from the Webhooks page of the local console to `ONEBILLION_WEBHOOK_SECRET` in your app. The events have the [signature of production](/docs/guides/webhooks#check-the-signature), so your check is the same.
+
+<Callout>
+In Docker, `localhost` is the container. For an app on your computer, use `http://host.docker.internal:3000/webhooks`. On Linux, add `--add-host host.docker.internal:host-gateway` to `docker run`.
+</Callout>
+
+## Tests and CI
+
+Read the mail as JSON, with no API key:
+
+```ts
+const inbox = 'http://localhost:4025/local/mails'
+
+beforeEach(() => fetch(inbox, { method: 'DELETE' }))
+
+test('a new user gets the code', async () => {
+  await signUp('jane@example.com')
+
+  const { data } = await fetch(`${inbox}?to=jane@example.com`).then(answer => answer.json())
+
+  expect(data[0].subject).toBe('Your code')
+})
+```
+
+In GitHub Actions, run it as a service. The steps start after it is ready:
+
+```yaml
+services:
+  mail:
+    image: ghcr.io/clowk-in/1billion-local
+    ports: ['4025:4025']
+
+env:
+  ONEBILLION_URL: http://localhost:4025
+  ONEBILLION_API_KEY: ob_local
+```
+
+## On a shared server
+
+On a staging server, the whole team can read the mail of the app. Put a sign-in in front of it: 1billion-local works with any service that has OpenID Connect, for example [Clowk](https://clowk.in), Google, Auth0 or Keycloak. It is off by default, and these variables turn it on:
+
+| Variable | What |
+|---|---|
+| `APP_URL` | The public address, for example `https://mail.staging.acme.com` |
+| `OIDC_ISSUER` | The address of the service |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | The app that you make in the service |
+| `OIDC_ALLOW` | Who can enter, with commas: an address, or `@acme.com` for a domain. `*` is everybody that the service signs in |
+| `API_KEY` | The only key that the API accepts. You choose it |
+
+In the service, make an app with this redirect URI:
+
+```text
+https://mail.staging.acme.com/auth/callback
+```
+
+Then set the variables:
+
+<Tabs items={['Clowk', 'Google', 'Auth0', 'Keycloak', 'Another service']}>
+<Tab value="Clowk">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://your-app.clowk.dev
+OIDC_CLIENT_ID=oidc_...
+OIDC_CLIENT_SECRET=oidc_secret_...
+OIDC_ALLOW=*
+API_KEY=ob_staging_a-long-key
+```
+
+Make the app in **Configure → OIDC Apps** of your instance. `*` is right here, because the allowlist of the app, on its **Security** tab, says who enters. A new app blocks everyone. See [OIDC Apps](https://clowk.in/docs/integrations/oidc-apps).
+
+</Tab>
+<Tab value="Google">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://accounts.google.com
+OIDC_CLIENT_ID=...apps.googleusercontent.com
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=@acme.com
+API_KEY=ob_staging_a-long-key
+```
+
+Make an OAuth client of the type **Web application** in the Google Cloud console. Do not use `*` with Google: it is everybody with a Google account.
+
+</Tab>
+<Tab value="Auth0">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://your-tenant.us.auth0.com/
+OIDC_CLIENT_ID=...
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=@acme.com
+API_KEY=ob_staging_a-long-key
+```
+
+Make an application of the type **Regular Web Application**, and add the redirect URI to **Allowed Callback URLs**. Keep the `/` at the end of the issuer.
+
+</Tab>
+<Tab value="Keycloak">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://sso.acme.com/realms/team
+OIDC_CLIENT_ID=1billion-local
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=*
+API_KEY=ob_staging_a-long-key
+```
+
+Make an OpenID Connect client in the realm, with **Client authentication** on, and add the redirect URI to **Valid redirect URIs**. `*` is everybody in the realm.
+
+</Tab>
+<Tab value="Another service">
+
+```bash
+APP_URL=https://mail.staging.acme.com
+OIDC_ISSUER=https://sso.acme.com
+OIDC_CLIENT_ID=...
+OIDC_CLIENT_SECRET=...
+OIDC_ALLOW=@acme.com
+API_KEY=ob_staging_a-long-key
+```
+
+The service needs discovery (`/.well-known/openid-configuration` below the issuer), and must give the email of the person.
+
+</Tab>
+</Tabs>
+
+People sign in to read the mail. Your app does not: it sends with `API_KEY`, in its `ONEBILLION_API_KEY`, and a test reads `/local/mails` with the same key. With only some of the `OIDC_*` variables, the program does not start, so a wrong name never leaves the mail open.
+
+## What is different
+
+- It has no `/validate`, no `/suppressions` and no push: they answer 404.
+- It sends each webhook one time. Production tries again for up to 48 hours.
+- It accepts role addresses and disposable inboxes. Set `STRICT_CHECKS=true` to refuse them, as in production.
+
+The program has its own docs at [localhost:4025/docs](http://localhost:4025/docs), with all the configuration.
