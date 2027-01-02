@@ -1,0 +1,130 @@
+---
+title: Local development
+description: Run 1billion-local on your machine or in CI. It has the same API, keeps each mail in place of sending it, and shows it in the browser.
+---
+
+[1billion-local](https://github.com/clowk-in/1billion-local) is one program that answers as the 1billion API. No mail leaves it: you read each one in the browser, at the moment that your app sends it. It is open source, and needs no account and no domain.
+
+## Run it
+
+<Tabs items={['Docker', 'Homebrew', 'curl']}>
+<Tab value="Docker">
+
+```bash
+docker run --rm -p 4025:4025 ghcr.io/clowk-in/1billion-local
+```
+
+</Tab>
+<Tab value="Homebrew">
+
+```bash
+brew install clowk-in/tap/1billion-local
+
+1billion-local
+```
+
+</Tab>
+<Tab value="curl">
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/clowk-in/1billion-local/main/install.sh | sh
+
+1billion-local
+```
+
+</Tab>
+</Tabs>
+
+Open [localhost:4025](http://localhost:4025) for the inbox. Homebrew and curl work on Linux, and on a Mac with Apple Silicon.
+
+## Point your app to it
+
+```bash
+ONEBILLION_URL=http://localhost:4025
+ONEBILLION_API_KEY=ob_local
+```
+
+The [SDKs](/docs/sdks) read these variables, so the code of your app does not change. Any API key works.
+
+In Rails, use the same delivery method in development:
+
+```ruby
+# config/environments/development.rb
+config.action_mailer.delivery_method = :onebillion
+```
+
+Without an SDK, send to the same path with cURL:
+
+```bash
+curl http://localhost:4025/send \
+  -H "Authorization: Bearer ob_local" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "Acme <hi@acme.com>",
+    "to": "jane@example.com",
+    "subject": "Your code",
+    "body": { "text": "Your code is 482 913" }
+  }'
+```
+
+## Force a result
+
+| Address | Result |
+|---|---|
+| `delivered@1billion.test` | The mail arrives. Any other address does too |
+| `bounced@1billion.test` | The server of the recipient refuses it |
+
+A tag makes each test its own address: `bounced+signup@1billion.test`.
+
+## Webhooks
+
+Set the address of your app, in the console or in the environment:
+
+```bash
+WEBHOOK_URL=http://localhost:3000/webhooks
+```
+
+Copy the secret from the Webhooks page of the local console to `ONEBILLION_WEBHOOK_SECRET` in your app. The events have the [signature of production](/docs/guides/webhooks#check-the-signature), so your check is the same.
+
+<Callout>
+In Docker, `localhost` is the container. For an app on your computer, use `http://host.docker.internal:3000/webhooks`. On Linux, add `--add-host host.docker.internal:host-gateway` to `docker run`.
+</Callout>
+
+## Tests and CI
+
+Read the mail as JSON, with no API key:
+
+```ts
+const inbox = 'http://localhost:4025/local/mails'
+
+beforeEach(() => fetch(inbox, { method: 'DELETE' }))
+
+test('a new user gets the code', async () => {
+  await signUp('jane@example.com')
+
+  const { data } = await fetch(`${inbox}?to=jane@example.com`).then(answer => answer.json())
+
+  expect(data[0].subject).toBe('Your code')
+})
+```
+
+In GitHub Actions, run it as a service. The steps start after it is ready:
+
+```yaml
+services:
+  mail:
+    image: ghcr.io/clowk-in/1billion-local
+    ports: ['4025:4025']
+
+env:
+  ONEBILLION_URL: http://localhost:4025
+  ONEBILLION_API_KEY: ob_local
+```
+
+## What is different
+
+- It has no `/validate`, no `/suppressions` and no push: they answer 404.
+- It sends each webhook one time. Production tries again for up to 48 hours.
+- It accepts role addresses and disposable inboxes. Set `STRICT_CHECKS=true` to refuse them, as in production.
+
+The program has its own docs at [localhost:4025/docs](http://localhost:4025/docs), with the configuration, and with the sign-in for a shared server.
