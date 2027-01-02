@@ -133,7 +133,13 @@ On a staging server, the whole team can read the mail of the app. Put a sign-in 
 | `OIDC_ALLOW` | Who can enter, with commas: an address, or `@acme.com` for a domain. `*` is everybody that the service signs in |
 | `API_KEY` | The only key that the API accepts. You choose it |
 
-In the service, the redirect URI is `https://mail.staging.acme.com/auth/callback`.
+In the service, make an app with this redirect URI:
+
+```text
+https://mail.staging.acme.com/auth/callback
+```
+
+Then set the variables:
 
 <Tabs items={['Clowk', 'Google', 'Auth0', 'Keycloak', 'Another service']}>
 <Tab value="Clowk">
