@@ -7,12 +7,39 @@ description: Run 1billion-local on your machine or in CI. It has the same API, k
 
 ## Run it
 
-<Tabs items={['Docker', 'Homebrew', 'curl']}>
+<Tabs items={['Docker', 'Compose', 'Homebrew', 'curl']}>
 <Tab value="Docker">
 
 ```bash
 docker run --rm -p 4025:4025 ghcr.io/clowk-in/1billion-local
 ```
+
+</Tab>
+<Tab value="Compose">
+
+```yaml title="compose.yml"
+services:
+  app:
+    build: .
+    environment:
+      ONEBILLION_URL: http://mail:4025
+      ONEBILLION_API_KEY: ob_local
+    depends_on:
+      mail:
+        condition: service_healthy
+
+  mail:
+    image: ghcr.io/clowk-in/1billion-local
+    ports: ['4025:4025']
+    environment:
+      WEBHOOK_URL: http://app:3000/webhooks
+    volumes: ['mail:/data']
+
+volumes:
+  mail:
+```
+
+`app` is your app, and the two find each other by the names of the services. Without the volume, the inbox is empty at each start.
 
 </Tab>
 <Tab value="Homebrew">
@@ -123,7 +150,48 @@ env:
 
 ## On a shared server
 
-On a staging server, the whole team can read the mail of the app. Put a sign-in in front of it: 1billion-local works with any service that has OpenID Connect, for example [Clowk](https://clowk.in), Google, Auth0 or Keycloak. It is off by default, and these variables turn it on:
+Run the same image in your staging, and the whole team reads the mail of the app in the browser.
+
+<Tabs items={['Compose', 'Dockerfile']}>
+<Tab value="Compose">
+
+```yaml title="compose.staging.yml"
+services:
+  mail:
+    image: ghcr.io/clowk-in/1billion-local
+    restart: unless-stopped
+    ports: ['127.0.0.1:4025:4025']
+    env_file: mail.env
+    volumes: ['mail:/data']
+
+volumes:
+  mail:
+```
+
+Put your proxy, with HTTPS, in front of the port 4025. It must let WebSocket pass. `mail.env` has the variables below: keep it out of git.
+
+</Tab>
+<Tab value="Dockerfile">
+
+For a platform that builds a Dockerfile:
+
+```dockerfile title="Dockerfile.mail"
+FROM ghcr.io/clowk-in/1billion-local
+
+ENV APP_URL=https://mail.staging.acme.com
+ENV KEEP_DAYS=30
+```
+
+The image has only the program, with no shell, so a `RUN` does not work in it. It answers on `PORT`, 4025 by default, and its health check is `/up`. Put a volume in `/data`, and give the secrets in the settings of the platform, never in the Dockerfile.
+
+</Tab>
+</Tabs>
+
+Run one copy only, because the data is in a folder. For a fixed version, use a tag, such as `ghcr.io/clowk-in/1billion-local:0.2.4`.
+
+### The sign-in
+
+The mail of a staging has the links that reset a password, so do not leave it open. Put a sign-in in front of it: 1billion-local works with any service that has OpenID Connect, for example [Clowk](https://clowk.in), Google, Auth0 or Keycloak. It is off by default, and these variables turn it on:
 
 | Variable | What |
 |---|---|
